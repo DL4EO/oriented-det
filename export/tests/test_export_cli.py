@@ -158,7 +158,7 @@ def test_zip_bundle_skips_pycache(tmp_path: Path) -> None:
 
     from export.scripts.zip_bundle import zip_bundle
 
-    bundle = tmp_path / "onnx_export"
+    bundle = tmp_path / "onnx"
     bundle.mkdir()
     (bundle / "model.onnx").write_bytes(b"stub")
     (bundle / "runtime.py").write_text("ok\n", encoding="utf-8")
@@ -166,9 +166,9 @@ def test_zip_bundle_skips_pycache(tmp_path: Path) -> None:
     cache.mkdir()
     (cache / "runtime.cpython-312.pyc").write_bytes(b"cache")
     (bundle / "nms.pyc").write_bytes(b"cache")
-    out = tmp_path / "onnx_export.zip"
+    out = tmp_path / "onnx.zip"
     zip_bundle(bundle, out)
     names = zipfile.ZipFile(out).namelist()
-    assert "onnx_export/model.onnx" in names
-    assert "onnx_export/runtime.py" in names
+    assert "onnx/model.onnx" in names
+    assert "onnx/runtime.py" in names
     assert all("__pycache__" not in n and not n.endswith(".pyc") for n in names)

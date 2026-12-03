@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zip an onnx_export bundle, excluding Python cache files."""
+"""Zip an artifacts/onnx bundle, excluding Python cache files."""
 
 from __future__ import annotations
 
@@ -36,9 +36,9 @@ def zip_bundle(src: Path, dest: Path) -> Path:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Zip onnx_export without Python cache.")
-    p.add_argument("--dir", type=Path, required=True, help="Bundle directory (e.g. onnx_export).")
-    p.add_argument("--output", type=Path, required=True, help="Zip path (e.g. onnx_export.zip).")
+    p = argparse.ArgumentParser(description="Zip artifacts/onnx without Python cache.")
+    p.add_argument("--dir", type=Path, required=True, help="Bundle directory (e.g. artifacts/onnx).")
+    p.add_argument("--output", type=Path, required=True, help="Zip path (e.g. artifacts/onnx.zip).")
     args = p.parse_args()
     out = zip_bundle(args.dir, args.output)
     n = zipfile.ZipFile(out).namelist()

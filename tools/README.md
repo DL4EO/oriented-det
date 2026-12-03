@@ -8,7 +8,7 @@ Install once: `uv pip install -e .`. Then:
 
 | Task | Command |
 |------|---------|
-| Train | `odet train --config configs/oriented_rcnn/dota_le90_1x.json` or `make train` |
+| Train | `odet train --config configs/rotated_rtmdet/dota_le90_3x_s.json` or `make train` |
 | Multi-GPU | `make train-multi-gpu` (`torchrun` + cuDNN on `LD_LIBRARY_PATH`) |
 | Tile DOTA | `odet tile-dota /path/to/data/DOTA-v1.0/train` |
 | HRSC2016 → DOTA (optional) | `odet hrsc-to-dota --data-root /path/to/data/HRSC2016 --output-dir /path/to/data/HRSC2016-dota` |

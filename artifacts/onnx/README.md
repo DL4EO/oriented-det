@@ -1,6 +1,6 @@
-# onnx_export
+# artifacts/onnx
 
-Consumer bundle written by [`export/`](../export/README.md): **ONNX graph** plus copies of the detection runtime from `export/`.
+Consumer bundle written by [`export/`](../../export/README.md): **ONNX graph** plus copies of the detection runtime from `export/`.
 
 Source of truth stays under `export/`. At `odet export onnx`, these are copied next to `model.onnx`:
 
@@ -14,8 +14,8 @@ Those copies are gitignored.
 The copied folder is enough to run preprocess → ONNX Runtime → NMS. No oriented-det, no PyTorch, no rest of this repo.
 
 ```bash
-make export-zip    # from oriented-det repo root → onnx_export.zip (no __pycache__)
-cd onnx_export
+make export-zip    # from oriented-det repo root → artifacts/onnx.zip (no __pycache__)
+cd artifacts/onnx    # this checkout; the zip unpacks as onnx/
 pip install -r requirements-runtime.txt
 python demo.py
 python infer_onnx.py --onnx model.onnx --smoke
@@ -28,14 +28,14 @@ from runtime import detect_image
 dets = detect_image("tile.jpg", "model.onnx")
 ```
 
-`detect_image` tiles images larger than `window_size` (or `target_size` when `window_size` is absent) for `resize_mode` `fixed` and `crop`. Each window is resized to the ONNX canvas. See [`export/README.md`](../export/README.md).
+`detect_image` tiles images larger than `window_size` (or `target_size` when `window_size` is absent) for `resize_mode` `fixed` and `crop`. Each window is resized to the ONNX canvas. See [`export/README.md`](../../export/README.md).
 
 In this repo you can still use the sources:
 
 ```bash
 pip install -r export/requirements-runtime.txt
 python -m export demo
-python -m export infer --onnx ./onnx_export/model.onnx --smoke
+python -m export infer --onnx ./artifacts/onnx/model.onnx --smoke
 ```
 
 Optional exact polygon IoU (CPU): `pip install shapely`, then `--nms-backend shapely`. Shapely is already a core oriented-det dependency; the copied bundle does not require it.

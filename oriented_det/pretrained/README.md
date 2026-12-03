@@ -27,6 +27,7 @@ Use manifest **slugs** (not mAP numbers) with `hf://` and the CLI:
 - `rotated_rtmdet_dota_le90_3x_ms`
 - `yolo_obb_coco_300e`
 - `yolo_obb_dota_le90_12x`
+- `yolo_obb_dota_le90_12x_ms`
 
 On-disk / Hub filenames include a **SHA-256[:8]** suffix (see `tools/publish_checkpoint.py`).
 Each published weight can have sidecar artifacts beside it in `pretrained/`: `<weight-stem>.json` for the exact final run config and `<weight-stem>.log` for the training log. DOTA Hub sidecars set `production.score_threshold` to eval-val F1 − **0.05** (Oriented R-CNN **0.55**, Faster R-CNN **0.6**, RetinaNet OBB **0.25** / HBB **0.35**, FCOS **0.2**, RTMDet **0.45**, YOLO-OBB **0.45**). HRSC sidecars use the same rule (Oriented R-CNN / Faster R-CNN **0.85**, FCOS **0.2**). Recipes and Hub sidecars use **`production.final_nms_iou_threshold: 0.1`**.

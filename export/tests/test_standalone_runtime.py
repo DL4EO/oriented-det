@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 _REPO = Path(__file__).resolve().parents[2]
-_ONNX = _REPO / "onnx_export" / "model.onnx"
+_ONNX = _REPO / "artifacts" / "onnx" / "model.onnx"
 
 _BLOCK_PRELUDE = f"""
 import sys
@@ -81,7 +81,7 @@ def test_demo_help_without_oriented_det() -> None:
     assert "usage:" in proc.stdout.lower() or "Usage:" in proc.stdout
 
 
-@pytest.mark.skipif(not _ONNX.is_file(), reason="onnx_export/model.onnx not present")
+@pytest.mark.skipif(not _ONNX.is_file(), reason="artifacts/onnx/model.onnx not present")
 def test_demo_runs_without_oriented_det() -> None:
     proc = _run(
         "import sys\n"
@@ -120,7 +120,7 @@ def test_copied_bundle_imports_without_repo_export(tmp_path: Path) -> None:
     assert "ok" in proc.stdout
 
 
-@pytest.mark.skipif(not _ONNX.is_file(), reason="onnx_export/model.onnx not present")
+@pytest.mark.skipif(not _ONNX.is_file(), reason="artifacts/onnx/model.onnx not present")
 def test_copied_demo_runs_without_repo_export(tmp_path: Path) -> None:
     from export.runtime import copy_runtime_sidecars
 

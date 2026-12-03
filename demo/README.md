@@ -14,6 +14,8 @@ Place test images here (e.g. `.jpg`, `.jpeg`, `.png`) to run inference with `ode
 
 - **Your own images:** Use any aerial/satellite or oriented-object image. DOTA-style tiled crops (e.g. 1024×1024) work well if your config was trained on similar data. Use another folder: `make demo DEMO_DIR=/path/to/images`.
 
+- **DOTA scenes:** validation tiles in [`dota_samples/`](dota_samples/) are in the repo. Test scenes in [`dota_test/`](dota_test/) are fetched locally and are not committed.
+
 ## Usage
 
 From the **oriented-det** project root:

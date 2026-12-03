@@ -176,7 +176,7 @@ def run_onnx_inference_and_save(
 
     if output_dir is None:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        output_dir = Path("onnx_export") / "predictions" / timestamp
+        output_dir = Path("artifacts") / "onnx" / "predictions" / timestamp
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -283,7 +283,7 @@ def run_onnx_inference_and_save(
                 "predictions": pred_rows,
                 "ground_truths": gt_entries,
                 "stats": {
-                    "inference_backend": "onnx_export",
+                    "inference_backend": "onnx",
                     "sliding_window": bool(used_sliding),
                 },
             }
@@ -294,7 +294,7 @@ def run_onnx_inference_and_save(
     checkpoint_ref = str(reference_checkpoint or config_path)
     metadata: Dict[str, Any] = {
         "timestamp": datetime.now().isoformat(),
-        "inference_backend": "onnx_export",
+        "inference_backend": "onnx",
         "onnx_path": str(onnx_file.resolve()),
         "experiment_dir": experiment_dir,
         "checkpoint": checkpoint_ref,
@@ -319,7 +319,7 @@ def run_onnx_inference_and_save(
         "window_size": infer_meta.get("preprocess", {}).get("window_size"),
         "sliding_window_overlap_pixels": int(overlap_pixels) if overlap_pixels is not None else None,
         "preprocess_note": (
-            "export.preprocess + onnx_export NMS (eval-val score floor). "
+            "export.preprocess + ONNX NMS (eval-val score floor). "
             "Images larger than window_size (or target_size when window_size is unset) "
             "are tiled for resize_mode fixed/crop."
         ),
@@ -345,7 +345,7 @@ def main() -> None:
         "--output-dir",
         type=Path,
         default=None,
-        help="Default: ./onnx_export/predictions/<timestamp>/",
+        help="Default: ./artifacts/onnx/predictions/<timestamp>/",
     )
     p.add_argument("--data-root", type=Path, default=None)
     p.add_argument("--data-split", default="val", choices=("train", "val", "test"))

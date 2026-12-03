@@ -62,6 +62,11 @@ The DOTA recipe always sees **1024×1024**. Mosaic is off. Random rotate is on (
 |--|----------|-----:|-----:|---------:|-------:|
 | RTMDet-S 3× MS (`rotated_rtmdet_dota_le90_3x_ms`) | **MS/MS** | **80.13** | — | — | 90.41 |
 | RTMDet-S 3× MS (same weights) | MS/SS | 78.92 | 56.83 | 51.90 | 90.41 |
+| YOLO-OBB-S 12× MS (`yolo_obb_dota_le90_12x_ms`; score 0.01, NMS 0.3, helicopter ≥ 24 px) | **MS/MS** | **79.90** | 58.30 | 53.05 | 86.43 |
+| YOLO-OBB-S 12× MS (score 0.05, NMS 0.1, helicopter ≥ 24 px) | MS/MS | 79.48 | 58.04 | 52.85 | 86.43 |
+| YOLO-OBB-S 12× MS (same weights, unmodified) | MS/MS | 78.14 | 57.71 | 52.23 | 86.43 |
+| YOLO-OBB-S 12× MS (same weights, helicopter ≥ 24 px) | MS/SS | 78.05 | 54.24 | 50.53 | 86.43 |
+| YOLO-OBB-S 12× MS (same weights) | MS/SS | 76.32 | 53.86 | 49.78 | 86.43 |
 | YOLO-OBB-S 12× (`yolo_obb_dota_le90_12x`) | SS | **77.80** | 52.13 | 49.32 | 84.42 |
 | RTMDet-S 3× (`rotated_rtmdet_dota_le90_3x`) | SS | **77.60** | 52.01 | 49.02 | 82.75 |
 | MMRotate RTMDet-s MS+RR (external) | MS/MS | 79.98 | — | — | — |

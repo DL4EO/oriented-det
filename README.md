@@ -44,17 +44,18 @@ CUDA extras, macOS / CPU, optional dependencies (`[dev]`, `[export]`, `[viewer]`
 odet image-demo demo/demo.jpg hf://oriented_rcnn_dota_le90_1x --out-file demo/out/result.jpg
 
 # Train on DOTA tiles (edit dataset paths in the config first)
-odet train --config configs/oriented_rcnn/dota_le90_1x.json
+odet train --config configs/rotated_rtmdet/dota_le90_3x_s.json
 # Or: make train
 ```
 
-Demo details: [demo/README.md](demo/README.md) (`make demo` runs all top-level images under `demo/` with the latest local `runs/` checkpoint). Starter recipe: [`configs/oriented_rcnn/dota_le90_1x.json`](configs/oriented_rcnn/dota_le90_1x.json). Walkthrough: [Getting Started](docs/getting-started/installation.md). Config fields: [Configuration](docs/user-guide/configuration.md). Training, tiling, and eval commands: [tools/README.md](tools/README.md#common-commands).
+Demo details: [demo/README.md](demo/README.md) (`make demo` runs all top-level images under `demo/` with the latest local `runs/` checkpoint). Starter recipe: [`configs/rotated_rtmdet/dota_le90_3x_s.json`](configs/rotated_rtmdet/dota_le90_3x_s.json). Walkthrough: [Getting Started](docs/getting-started/installation.md). Config fields: [Configuration](docs/user-guide/configuration.md). Training, tiling, and eval commands: [tools/README.md](tools/README.md#common-commands).
 
 ## Learn more
 
 | Audience | Resource |
 |----------|----------|
 | Users | [Hosted docs](https://dl4eo.github.io/oriented-det/) · [tutorial/](tutorial/) · [demo/](demo/) |
+| Product template | [odet-template](https://github.com/DL4EO/odet-template) — companion repo: copy it, set the dataset and class list, then fine-tune, export ONNX, or build a Docker tile API |
 | Model zoo | [configs/](configs/) · [pretrained/](pretrained/) · [eval reports](docs/eval-reports/) |
 | Integrators | [export/](export/) · [deploy/](deploy/) · [CLI](oriented_det/cli/) |
 | Contributors | [Contributing](docs/contributing.md) · [Roadmap](docs/roadmap.md) · [tests/](tests/) |
@@ -70,7 +71,7 @@ Demo details: [demo/README.md](demo/README.md) (`make demo` runs all top-level i
 | [`configs/`](configs/) | Experiment JSON and model zoo |
 | [`docs/`](docs/) | MkDocs user guide and API reference |
 | [`demo/`](demo/), [`tutorial/`](tutorial/) | Examples and learning material |
-| [`export/`](export/), [`deploy/`](deploy/) | ONNX export and Docker deploy |
+| [`export/`](export/), [`artifacts/onnx/`](artifacts/onnx/), [`deploy/`](deploy/) | ONNX export, generated bundle, and Docker deploy |
 | [`pretrained/`](pretrained/), [`tests/`](tests/) | Hub checkpoints; test suite |
 
 Runs land in `runs/<model_type>/<timestamp>/` (created at train time; not shipped). Prefer **`odet`** or **`make`** after install—both call the same tooling.

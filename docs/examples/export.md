@@ -22,32 +22,33 @@ GPU ORT: install `onnxruntime-gpu[cuda,cudnn]` instead of `onnxruntime` (do not 
 
 ## Export a graph
 
-Default is Rotated FCOS (`rotated_fcos_pre_nms`). Download Hub weights or point at a training run:
+Default is Rotated RTMDet (`rotated_rtmdet_pre_nms`, RTMDet-S DOTA 3× Hub). Download Hub weights or point at a training run:
 
 ```bash
-odet pretrained download rotated_fcos_dota_le90_1x
+odet pretrained download rotated_rtmdet_dota_le90_3x
 make export-onnx
 ```
 
 From a run directory:
 
 ```bash
-make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp>
+make export-onnx EXPERIMENT=runs/rotated_rtmdet/<timestamp>
+make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp> EXPORT_MODE=rotated_fcos_pre_nms
 make export-onnx EXPERIMENT=runs/oriented_rcnn/<timestamp> EXPORT_MODE=oriented_rcnn_pre_nms
 make export-onnx EXPERIMENT=runs/rotated_faster_rcnn/<timestamp> EXPORT_MODE=faster_rcnn_pre_nms
-make export-onnx EXPERIMENT=runs/rotated_rtmdet/<timestamp> EXPORT_MODE=rotated_rtmdet_pre_nms
+make export-onnx EXPERIMENT=runs/yolo_obb/<timestamp> EXPORT_MODE=yolo_obb_pre_nms
 ```
 
 Equivalent CLI (placeholder paths):
 
 ```bash
 odet export onnx \
-  --config /path/to/oriented-det/runs/rotated_fcos/<timestamp>/config.json \
-  --checkpoint /path/to/oriented-det/runs/rotated_fcos/<timestamp>/checkpoints/checkpoint_best.pth \
-  --output /path/to/oriented-det/onnx_export/model.onnx
+  --config /path/to/oriented-det/runs/rotated_rtmdet/<timestamp>/config.json \
+  --checkpoint /path/to/oriented-det/runs/rotated_rtmdet/<timestamp>/checkpoints/checkpoint_best.pth \
+  --output /path/to/oriented-det/artifacts/onnx/model.onnx
 ```
 
-Artifacts (gitignored except the folder README) land in `onnx_export/`:
+Artifacts (gitignored except the folder README) land in `artifacts/onnx/`:
 
 | File | Role |
 |------|------|
@@ -61,8 +62,8 @@ ONNX input is NCHW RGB, already mean/std-normalized, typically `[1, 3, 1024, 102
 ## Infer
 
 ```bash
-odet export infer --onnx ./onnx_export/model.onnx --smoke
-odet export infer --onnx ./onnx_export/model.onnx --images /path/to/data/tiles --output ./onnx_export/predictions
+odet export infer --onnx ./artifacts/onnx/model.onnx --smoke
+odet export infer --onnx ./artifacts/onnx/model.onnx --images /path/to/data/tiles --output ./artifacts/onnx/predictions
 make export-demo
 ```
 
@@ -72,14 +73,13 @@ Python:
 from PIL import Image
 from export.runtime import detect_image
 
-dets = detect_image(Image.open("tile.jpg"), "onnx_export/model.onnx")
+dets = detect_image(Image.open("tile.jpg"), "artifacts/onnx/model.onnx")
 # each det: cx, cy, w, h, angle_rad, score, label, class_name  (original image pixels)
 ```
 
-From a copied `onnx_export/` folder only:
+From the bundle directory (`artifacts/onnx` in this repo; `onnx/` after unzipping `artifacts/onnx.zip`):
 
 ```bash
-cd onnx_export
 pip install -r requirements-runtime.txt
 python demo.py
 ```
@@ -98,7 +98,7 @@ Class floors come from `production.per_class_score_threshold` in the sidecar and
 `--per-class-score-threshold CLASS=FLOAT` (repeatable) merges into that map for this process. Omitted classes keep their sidecar floors. A name that matches an existing key case-insensitively replaces it and keeps the sidecar spelling (`Drone` updates `drone`). Infer prints the effective map next to the score on the `thr` line. The same override is the `per_class_score_threshold` argument of `detect_image` / `detect_array`. `odet export preds` is the training-eval protocol and does not accept this flag.
 
 ```bash
-odet export infer --onnx ./onnx_export/model.onnx --images ./tiles \
+odet export infer --onnx ./artifacts/onnx/model.onnx --images ./tiles \
   --per-class-score-threshold drone=0.45 \
   --per-class-score-threshold shahed=0.35 \
   --per-class-score-threshold aircraft=1.1 \
@@ -108,7 +108,7 @@ odet export infer --onnx ./onnx_export/model.onnx --images ./tiles \
 ```python
 dets = detect_image(
     "tile.jpg",
-    "onnx_export/model.onnx",
+    "artifacts/onnx/model.onnx",
     per_class_score_threshold={"drone": 0.45},
 )
 ```
@@ -117,8 +117,8 @@ Val-split predictions in the same JSON shape as `odet preds` (then `make export-
 
 ```bash
 odet export preds \
-  --config /path/to/oriented-det/runs/rotated_fcos/<timestamp>/config.json \
-  --onnx /path/to/oriented-det/onnx_export/model.onnx
+  --config /path/to/oriented-det/runs/rotated_rtmdet/<timestamp>/config.json \
+  --onnx /path/to/oriented-det/artifacts/onnx/model.onnx
 ```
 
 `detect_image` tiles an image when `resize_mode` is `fixed` or `crop` and the image is larger than the slice. The slice is `window_size` in source pixels when set, and `target_size` otherwise (default canvas 1024×1024). Each window is bilinear-resized onto that canvas. Overlap defaults to 200 px (`production.overlap_pixels`). `pad` and `keep_ratio` stay one full-image resize, which matches HRSC / SSDD / HRSID training. Pre-tiled DOTA images that already fit the slice are still one forward.
@@ -127,8 +127,9 @@ odet export preds \
 
 | `--mode` / `EXPORT_MODE` | Detector |
 |--------------------------|----------|
-| `rotated_fcos_pre_nms` (default) | Rotated FCOS |
-| `rotated_rtmdet_pre_nms` | Rotated RTMDet |
+| `rotated_rtmdet_pre_nms` (default) | Rotated RTMDet |
+| `yolo_obb_pre_nms` | YOLO-OBB |
+| `rotated_fcos_pre_nms` | Rotated FCOS |
 | `oriented_rcnn_pre_nms` | Oriented R-CNN |
 | `faster_rcnn_pre_nms` | Rotated Faster R-CNN |
 

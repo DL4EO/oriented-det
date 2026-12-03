@@ -1,9 +1,9 @@
 {
-  "version": 7,
+  "version": 8,
   "description": "ONNX export: pre-NMS graph plus Python preprocess and postprocess.",
   "onnx": {
     "build": "python -m export onnx",
-    "infer": "python -m export infer --onnx ./onnx_export/model.onnx --images DIR",
+    "infer": "python -m export infer --onnx ./artifacts/onnx/model.onnx --images DIR",
     "input": {
       "name": "images",
       "dtype": "float32",
@@ -25,18 +25,22 @@
   },
   "postprocess": {
     "module": "export.postprocess",
-    "impl": "export.nms (copied to onnx_export/ at export; python clip or shapely)",
+    "impl": "export.nms (copied to artifacts/onnx/ at export; python clip or shapely)",
     "steps": "Per window: score floor → rotated NMS → max_detections_per_image. Map boxes from the canvas back onto the source window (divide by target_size/window_size when window_size is set) and add the window origin. Drop centroids in the zero-pad band. Then one more rotated NMS across windows. A single forward scales boxes to the original image size."
   },
   "export_modes": {
-    "rotated_fcos_pre_nms": {
-      "models": ["rotated_fcos"],
-      "default": true,
-      "notes": "Primary delivery. GroupNorm stays in the graph. NMS is Python."
-    },
     "rotated_rtmdet_pre_nms": {
       "models": ["rotated_rtmdet"],
-      "notes": "CSPNeXt + SepBN head + DistanceAnglePointCoder decode. NMS is Python."
+      "default": true,
+      "notes": "Default delivery. CSPNeXt + SepBN head + DistanceAnglePointCoder decode. NMS is Python."
+    },
+    "yolo_obb_pre_nms": {
+      "models": ["yolo_obb"],
+      "notes": "C2f + PAFPN + DFL box head + DistanceAnglePointCoder decode. NMS is Python. Same pre-NMS tensors as RTMDet."
+    },
+    "rotated_fcos_pre_nms": {
+      "models": ["rotated_fcos"],
+      "notes": "GroupNorm stays in the graph. NMS is Python."
     },
     "faster_rcnn_pre_nms": {
       "models": ["rotated_faster_rcnn"],

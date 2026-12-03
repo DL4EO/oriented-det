@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run the exported FCOS ONNX on the bundled plane image and assert NMS.
+"""Run the exported ONNX on the bundled plane image and assert NMS.
 
 Works from the repo (``odet export demo`` / ``python -m export demo``) and from a copied
-``onnx_export/`` bundle (``python demo.py``). The copied bundle does not need oriented-det.
+``artifacts/onnx/`` bundle (``python demo.py``). The copied bundle does not need oriented-det.
 """
 
 from __future__ import annotations
@@ -52,8 +52,8 @@ else:
     from export.runtime import detections_to_records, draw_detections, load_export_meta  # noqa: E402
 
     _DEMO_IMAGE = _HERE.parent / "demo" / "planes_pleiades_neo.jpg"
-    _DEFAULT_ONNX = _HERE.parents[1] / "onnx_export" / "model.onnx"
-    _DEFAULT_OUT = _HERE.parents[1] / "onnx_export" / "demo"
+    _DEFAULT_ONNX = _HERE.parents[1] / "artifacts" / "onnx" / "model.onnx"
+    _DEFAULT_OUT = _HERE.parents[1] / "artifacts" / "onnx" / "demo"
 
 
 def assert_final_nms(

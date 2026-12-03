@@ -17,6 +17,8 @@ Training JSON **`model.anchor_angles`** is **degrees** (RetinaNet). `null` or om
 | **ONNX export (Oriented)** | `oriented_rcnn_inference_pre_nms_padded` + `oriented_roi_align` **masked** branch | Packed `grid_sample` (no feature `Expand`); always-on proposal `cat` pad. |
 | **Eval (FCOS)** | `rotated_fcos_decode_pre_nms` + rotated NMS (`model.nms_class_agnostic`, default class-aware) | Anchor-free decode (`DistanceAnglePointCoder`). |
 | **ONNX export (FCOS)** | `rotated_fcos_inference_pre_nms_padded` | Backbone + head + decode, padded to `nms_pre ×` FPN levels. |
+| **Eval (YOLO-OBB)** | `yolo_obb_decode_pre_nms` + rotated NMS | DFL expectation, then `DistanceAnglePointCoder`. |
+| **ONNX export (YOLO-OBB)** | `yolo_obb_inference_pre_nms_padded` (`yolo_obb_pre_nms`) | Same decode, padded to `nms_pre ×` FPN levels. NMS stays in Python. |
 
 Regression guards: `tests/test_roi.py` (eager vs ONNX-export RoIAlign), `tests/test_models.py::TestRotatedFasterRCNN::test_full_training_forward_and_backward`.
 
@@ -27,6 +29,8 @@ Regression guards: `tests/test_roi.py` (eager vs ONNX-export RoIAlign), `tests/t
 `OrientedRCNN` ONNX export uses `oriented_rcnn_inference_pre_nms_padded` with deterministic midpoint RPN and padded oriented proposals.
 
 `RotatedFCOS` ONNX export uses `rotated_fcos_inference_pre_nms_padded`: backbone + head + decode, padded to `nms_pre ×` FPN levels.
+
+`YoloOBB` ONNX export uses `yolo_obb_inference_pre_nms_padded` (`odet export onnx --mode yolo_obb_pre_nms`): C2f backbone, DFL box head, and the same padded pre-NMS tensors. Rotated NMS stays in Python.
 
 Producer CLI: `odet export` ([export/README.md](../../export/README.md)).
 

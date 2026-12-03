@@ -2,6 +2,21 @@
 
 All notable changes to OrientedDet will be documented in this file.
 
+## [Unreleased]
+
+## [0.4.4] - 2026-12-03
+
+YOLO-OBB multi-scale Hub. `yolo_obb_dota_le90_12x_ms` official Task 1 **79.90%** MS/MS. RTMDet-S MS Hub stays ahead at **80.13%**. YOLO-OBB ONNX pre-NMS export ships in the same release.
+
+### Added
+
+- **YOLO-OBB 12× MS Hub** — `yolo_obb_dota_le90_12x_ms`. Official Task 1 **79.90%** MS/MS (score 0.01, NMS 0.3, helicopter long side ≥ 24 px). Same weights: unmodified MS/MS **78.14%**, MS/SS **76.32%**, MS/SS with the helicopter cut **78.05%**. SS Hub `yolo_obb_dota_le90_12x` stays **77.80%**. Recipe: [`dota_le90_12x_s_coco_ms.json`](../configs/yolo_obb/dota_le90_12x_s_coco_ms.json). Report: [`docs/eval-reports/yolo_obb_dota_le90_12x_ms/`](eval-reports/yolo_obb_dota_le90_12x_ms/model_analysis.md).
+- **YOLO-OBB ONNX** — `odet export onnx --mode yolo_obb_pre_nms`. C2f + DFL decode in the graph; rotated NMS stays in Python. Fixed H×W, batch 1, same pre-NMS tensors as RTMDet and FCOS.
+
+### Changed
+
+- **Roadmap** — **v0.4.4** ships the YOLO-OBB MS Hub (previously listed as not a package release).
+
 ## [0.4.3] - 2026-11-26
 
 DOTA multi-scale RTMDet Hub. Live MS Task 1 submit. Top of the zoo under **MS/MS**: **`rotated_rtmdet_dota_le90_3x_ms`** official Task 1 **80.13%** (same weights MS/SS **78.92%**). SS Hub lines stay: YOLO-OBB **77.80%**, RTMDet-S **77.60%**.

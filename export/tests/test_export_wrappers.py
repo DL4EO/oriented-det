@@ -16,6 +16,7 @@ from export import wrappers as _wrappers  # noqa: E402
 from oriented_det import OrientedRCNN, RotatedFasterRCNN, RotatedFCOS  # noqa: E402
 from oriented_det.models.rotated_retinanet import RotatedRetinaNet  # noqa: E402
 from oriented_det.models.rotated_rtmdet import RotatedRTMDet  # noqa: E402
+from oriented_det.models.yolo_obb import YoloOBB  # noqa: E402
 
 BackboneExportWrapper = _wrappers.BackboneExportWrapper
 RetinaNetBackboneHeadExportWrapper = _wrappers.RetinaNetBackboneHeadExportWrapper
@@ -24,6 +25,7 @@ OrientedRCNNPreNmsExportWrapper = _wrappers.OrientedRCNNPreNmsExportWrapper
 RotatedFCOSHeadsExportWrapper = _wrappers.RotatedFCOSHeadsExportWrapper
 RotatedFCOSPreNmsExportWrapper = _wrappers.RotatedFCOSPreNmsExportWrapper
 RotatedRTMDetPreNmsExportWrapper = _wrappers.RotatedRTMDetPreNmsExportWrapper
+YoloOBBPreNmsExportWrapper = _wrappers.YoloOBBPreNmsExportWrapper
 
 
 @pytest.fixture
@@ -191,6 +193,27 @@ def test_rtmdet_pre_nms_wrapper_shapes() -> None:
     model.eval()
     h, w = 128, 128
     wrap = RotatedRTMDetPreNmsExportWrapper(model, height=h, width=w, max_candidates=48)
+    wrap.eval()
+    x = torch.randn(1, 3, h, w, dtype=torch.float32)
+    with torch.no_grad():
+        boxes, scores, labels, count = wrap(x)
+    assert boxes.shape == (48, 5)
+    assert scores.shape == (48,)
+    assert labels.shape == (48,)
+    assert count.ndim == 0
+    assert int(count.item()) <= 48
+
+
+def test_yolo_obb_pre_nms_wrapper_shapes() -> None:
+    model = YoloOBB(
+        num_classes=3,
+        backbone_name="yolo_obb_n",
+        pretrained_backbone=False,
+        nms_pre=32,
+    )
+    model.eval()
+    h, w = 128, 128
+    wrap = YoloOBBPreNmsExportWrapper(model, height=h, width=w, max_candidates=48)
     wrap.eval()
     x = torch.randn(1, 3, h, w, dtype=torch.float32)
     with torch.no_grad():

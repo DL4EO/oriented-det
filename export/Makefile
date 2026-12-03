@@ -3,14 +3,14 @@
 # Repository root (parent of export/)
 REPO_ROOT := $(abspath $(CURDIR)/..)
 
-# Defaults: Rotated FCOS DOTA 1× Hub checkpoint. Artifacts → ../onnx_export (override ARTIFACTS=).
-# Override for a trained experiment, e.g. EXPERIMENT=runs/rotated_fcos/<timestamp>
-CONFIG ?= $(REPO_ROOT)/configs/rotated_fcos/dota_le90_1x.json
-CKPT ?= $(REPO_ROOT)/pretrained/rotated_fcos_r50_fpn_dota_le90_1x-a87b6dba.pth
+# Defaults: Rotated RTMDet-S DOTA 3× Hub checkpoint. Artifacts → ../artifacts/onnx (override ARTIFACTS=).
+# Override for a trained experiment, e.g. EXPERIMENT=runs/rotated_rtmdet/<timestamp>
+CONFIG ?= $(REPO_ROOT)/configs/rotated_rtmdet/dota_le90_3x_s.json
+CKPT ?= $(REPO_ROOT)/pretrained/rotated_rtmdet_cspnext_s_dota_le90_3x-3f6a1a0b.pth
 HEIGHT ?= 1024
 WIDTH ?= 1024
-ARTIFACTS ?= $(REPO_ROOT)/onnx_export
-MODE ?= rotated_fcos_pre_nms
+ARTIFACTS ?= $(REPO_ROOT)/artifacts/onnx
+MODE ?= rotated_rtmdet_pre_nms
 ONNX_OUT ?= $(ARTIFACTS)/model.onnx
 DEVICE ?= cpu
 OPSET ?= 18
@@ -45,12 +45,12 @@ endif
 
 ## help: Show export Makefile targets (thin wrappers around odet export)
 help:
-	@echo "OrientedDet ONNX export — Makefile targets (odet export → onnx_export/)"
+	@echo "OrientedDet ONNX export — Makefile targets (odet export → artifacts/onnx/)"
 	@echo "===================================="
 	@echo ""
 	@echo "  make export-onnx     - odet export onnx → $(ONNX_OUT)"
 	@echo "  make export-demo     - bundled plane image + NMS assertions (no oriented-det)"
-	@echo "  make export-zip      - zip $(ARTIFACTS)/ (no __pycache__) → $(REPO_ROOT)/onnx_export.zip"
+	@echo "  make export-zip      - zip $(ARTIFACTS)/ (no __pycache__) → $(REPO_ROOT)/artifacts/onnx.zip"
 	@echo "  make export-verify   - ORT zeros smoke on that ONNX"
 	@echo "  make export-preds    - odet export preds → $(PREDICTIONS_DIR)/<ts>/"
 	@echo "  make export-metrics  - Offline mAP/PR on METRICS_PRED_DIR or newest ONNX predictions/"
@@ -64,15 +64,17 @@ help:
 	@echo "  DEVICE=$(DEVICE)  ARTIFACTS=$(ARTIFACTS)"
 	@echo ""
 	@echo "From repo root:"
-	@echo "  make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp>"
+	@echo "  make export-onnx EXPERIMENT=runs/rotated_rtmdet/<timestamp>"
+	@echo "  make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp> MODE=rotated_fcos_pre_nms"
 	@echo "  make export-onnx EXPERIMENT=runs/oriented_rcnn/<timestamp> MODE=oriented_rcnn_pre_nms"
 	@echo "  make export-onnx EXPERIMENT=runs/rotated_faster_rcnn/<timestamp> MODE=faster_rcnn_pre_nms"
+	@echo "  make export-onnx EXPERIMENT=runs/yolo_obb/<timestamp> MODE=yolo_obb_pre_nms"
 
 ## export-onnx: PyTorch → ONNX + consumer sidecar copies
 export-onnx:
 	@if [ -z "$(EXPORT_CKPT)" ] || [ ! -f "$(EXPORT_CKPT)" ]; then \
 		echo "Error: checkpoint not found: $(EXPORT_CKPT)"; \
-		echo "Download Hub weights (odet pretrained download rotated_fcos_dota_le90_1x) or set EXPERIMENT=/CKPT="; \
+		echo "Download Hub weights (odet pretrained download rotated_rtmdet_dota_le90_3x) or set EXPERIMENT=/CKPT="; \
 		exit 1; \
 	fi
 	@if [ ! -f "$(EXPORT_CONFIG)" ]; then \
@@ -99,7 +101,7 @@ export-demo:
 	cd "$(REPO_ROOT)" && odet export demo --onnx "$(ONNX_OUT)"
 
 ## export-zip: Zip ARTIFACTS without Python cache
-EXPORT_ZIP ?= $(REPO_ROOT)/onnx_export.zip
+EXPORT_ZIP ?= $(REPO_ROOT)/artifacts/onnx.zip
 export-zip:
 	@if [ ! -f "$(ONNX_OUT)" ]; then \
 		echo "Error: $(ONNX_OUT) missing. Run: make export-onnx"; \

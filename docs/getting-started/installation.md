@@ -153,3 +153,29 @@ Or use the helper:
 from oriented_det.utils import get_device
 print(get_device())  # e.g. device(type='mps') or device(type='cuda') or device(type='cpu')
 ```
+
+## Cloud GPUs
+
+Published Hub recipes train on **1024×1024** tiles and need about **16–24 GB VRAM** per GPU. In-repo DOTA baselines used an **RTX 3090 Ti (24 GB)**; YOLO-OBB and RTMDet finetunes also run well on an **L4 (24 GB)**.
+
+| Workload | Typical recipe knobs | VRAM target |
+|----------|----------------------|-------------|
+| RTMDet-S (DOTA 3× / MS) | batch **8**, AMP **off** | **24 GB** |
+| YOLO-OBB-S | batch **4**, AMP **on** | **16–24 GB** |
+| Oriented / Faster R-CNN | batch **2–4**, AMP on; tune `roi_chunk_size` | **16–24 GB** |
+| Small finetunes (ships, SAR, Playground) | same as above, fewer steps | **1× 24 GB** is enough |
+
+**Default:** one **NVIDIA L4 (24 GB)**. Use multi-GPU (`odet train-multi-gpu` / `make train-multi-gpu`) only when you want shorter wall-clock on large DOTA / MS tile sets. Put tiles and `runs/` on **local NVMe / SSD**, not a remote NFS mount; size the disk for the export + tiles + checkpoints (often **200 GB+** for DOTA-scale data).
+
+### Scaleway, Google Cloud, Amazon AWS
+
+| Role | Scaleway | Google Cloud | Amazon AWS |
+|------|----------|--------------|------------|
+| **Recommended default** | [`L4-1-24G`](https://www.scaleway.com/en/l4-gpu-instance/) (1× L4 24 GB) | [`g2-standard-8`](https://cloud.google.com/compute/docs/gpus#l4-gpus) (1× L4 24 GB) | [`g6.2xlarge`](https://aws.amazon.com/ec2/instance-types/g6/) (1× L4 24 GB) |
+| More CPU for dataloaders | `L4-1-24G` is fixed at 8 vCPU; prefer `L40S-1-48G` if I/O-bound | `g2-standard-12` / `g2-standard-16` (still 1× L4) | `g6.4xlarge` (still 1× L4) |
+| More VRAM / faster | [`L40S-1-48G`](https://www.scaleway.com/en/l40s-gpu-instance/) | `a2-highgpu-1g` (1× A100 40 GB) | `g6e.2xlarge` (1× L40S) or `g5.2xlarge` (1× A10G 24 GB) |
+| Usually overkill | `H100-1-80G`, multi-GPU nodes | A3 / H100, multi-GPU A2 | `p4d` / `p5` |
+
+**Avoid** as the default for RTMDet batch 8 with AMP off: **T4 / V100 16 GB** — drop `data_loader.batch_size` or enable `training.use_amp` first. Spot / preemptible / interrupted instances are fine when you can resume from `runs/<model_type>/<timestamp>/`.
+
+Scaleway L4 is available in Paris and Warsaw; L40S / H100 in selected AZs there. Prefer a cloud region close to your dataset storage.

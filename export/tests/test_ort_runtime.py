@@ -17,7 +17,7 @@ from export.ort_runtime import (
 )
 
 _DEMO = Path(__file__).resolve().parents[1] / "demo" / "planes_pleiades_neo.jpg"
-_ONNX = Path(__file__).resolve().parents[2] / "onnx_export" / "model.onnx"
+_ONNX = Path(__file__).resolve().parents[2] / "artifacts" / "onnx" / "model.onnx"
 
 
 def test_cpu_providers():
@@ -59,7 +59,7 @@ def test_ort_cuda_smoke_real_tile_1024():
     from PIL import Image
 
     if not _ONNX.is_file():
-        pytest.skip("onnx_export/model.onnx not present")
+        pytest.skip("artifacts/onnx/model.onnx not present")
     if not _DEMO.is_file():
         pytest.skip("bundled demo image missing")
 

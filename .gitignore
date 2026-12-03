@@ -3,10 +3,12 @@
 ._.DS_Store
 
 # Personal documents and scripts
+logs/
 cursor/
 docs/roadmap-detailed.md
 tools/test_*
 .cursor/
+.claude/
 .python-version
 # Personal scripts at the repo root only (e.g. launch_vm.sh, pull_from_remote.sh).
 /*.sh
@@ -31,14 +33,20 @@ tutorial_work/
 # Raw val detections are too large for GitHub (one file can exceed 100 MB)
 docs/eval-reports/**/predictions.json
 
+# DOTA test scenes are not redistributed. Keep the note, license, and fetch script.
+demo/dota_test/*
+!demo/dota_test/README.md
+!demo/dota_test/LICENSE
+!demo/dota_test/fetch_images.py
+
 # Weights files
 **/*.pt
 **/*.pth
 
 # ONNX export artifacts (keep README; Python runtime copies come from export/)
-onnx_export/**
-!onnx_export/README.md
-onnx_export.zip
+artifacts/onnx/**
+!artifacts/onnx/README.md
+artifacts/onnx.zip
 
 # Technical documentation (for comprehensive technical document writing)
 #techdocs/

@@ -18,11 +18,13 @@ OrientedDet publishes **DOTA le90 pretrain** checkpoints on Hugging Face Hub. Se
 
 Do **not** call HRSC, FAIR1M, SSDD, or HRSID `make eval-val` leaky. That word is DOTA-only. Full table: [Data guide — Train / eval splits](../docs/user-guide/data.md#train--eval-splits).
 
-**mAP in README tables** for DOTA Hub rows is **official Task 1** (the real hidden test). **Top of the zoo:** YOLO-OBB-S 12× **77.80%**, then RTMDet-S 3× **77.60%**. Training-time periodic mAP may be higher (non-empty tiles only). Advertised Oriented R-CNN / Faster R-CNN / FCOS zoo is **1×**; 3× is the long-schedule Hub slug (tight boxes / AP75). See [oriented_rcnn/README.md — 1x vs 3x](oriented_rcnn/README.md#1x-vs-3x).
+**mAP in README tables** for DOTA Hub rows is **official Task 1** (the real hidden test). **SS top of the zoo:** YOLO-OBB-S 12× **77.80%**, then RTMDet-S 3× **77.60%**. **MS/MS top:** RTMDet-S 3× **80.13%**, then YOLO-OBB-S 12× **79.90%**. Training-time periodic mAP may be higher (non-empty tiles only). Advertised Oriented R-CNN / Faster R-CNN / FCOS zoo is **1×**; 3× is the long-schedule Hub slug (tight boxes / AP75). See [oriented_rcnn/README.md — 1x vs 3x](oriented_rcnn/README.md#1x-vs-3x).
 
 | Model | Config | Hub slug | mAP50 |
 |-------|--------|----------|----------------|
 | YOLO-OBB-S 12× from COCO | [yolo_obb/dota_le90_12x_s_coco.json](yolo_obb/dota_le90_12x_s_coco.json) | `yolo_obb_dota_le90_12x` | **77.80%** official Task 1 |
+| YOLO-OBB-S 12× MS | [yolo_obb/dota_le90_12x_s_coco_ms.json](yolo_obb/dota_le90_12x_s_coco_ms.json) | `yolo_obb_dota_le90_12x_ms` | **79.90%** MS/MS Task 1 |
+| Rotated RTMDet-S 3× MS | [rotated_rtmdet/dota_le90_3x_s_ms.json](rotated_rtmdet/dota_le90_3x_s_ms.json) | `rotated_rtmdet_dota_le90_3x_ms` | **80.13%** MS/MS Task 1 |
 | Rotated RTMDet-S 3× | [rotated_rtmdet/dota_le90_3x_s.json](rotated_rtmdet/dota_le90_3x_s.json) | `rotated_rtmdet_dota_le90_3x` | **77.60%** official Task 1 |
 | Oriented R-CNN 1× | [oriented_rcnn/dota_le90_1x.json](oriented_rcnn/dota_le90_1x.json) | `oriented_rcnn_dota_le90_1x` | **76.73%** official Task 1 |
 | Oriented R-CNN 3× | [oriented_rcnn/dota_le90_3x.json](oriented_rcnn/dota_le90_3x.json) | `oriented_rcnn_dota_le90_3x` | **74.88%** official Task 1 |
@@ -155,7 +157,7 @@ make check-configs   # verify before commit (also runs in CI)
 From the repo root:
 
 ```bash
-python tools/train.py --config configs/oriented_rcnn/dota_le90_1x.json
+python tools/train.py --config configs/rotated_rtmdet/dota_le90_3x_s.json
 ```
 
 Override batch size or AMP: `--batch-size`, `--use-amp`, `--no-amp`. See [tools/README.md](../tools/README.md) and the [main README](../README.md).

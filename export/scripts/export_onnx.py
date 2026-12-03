@@ -25,6 +25,7 @@ from oriented_det.models.oriented_rcnn import OrientedRCNN, RotatedFasterRCNN  #
 from oriented_det.models.rotated_fcos import RotatedFCOS  # noqa: E402
 from oriented_det.models.rotated_retinanet import RotatedRetinaNet  # noqa: E402
 from oriented_det.models.rotated_rtmdet import RotatedRTMDet  # noqa: E402
+from oriented_det.models.yolo_obb import YoloOBB  # noqa: E402
 from oriented_det.runtime.checkpoint import load_model_from_checkpoint  # noqa: E402
 
 BackboneExportWrapper = _wrappers.BackboneExportWrapper
@@ -34,6 +35,7 @@ OrientedRCNNPreNmsExportWrapper = _wrappers.OrientedRCNNPreNmsExportWrapper
 RotatedFCOSHeadsExportWrapper = _wrappers.RotatedFCOSHeadsExportWrapper
 RotatedFCOSPreNmsExportWrapper = _wrappers.RotatedFCOSPreNmsExportWrapper
 RotatedRTMDetPreNmsExportWrapper = _wrappers.RotatedRTMDetPreNmsExportWrapper
+YoloOBBPreNmsExportWrapper = _wrappers.YoloOBBPreNmsExportWrapper
 
 PRE_NMS_OUTPUTS = (
     "pre_nms_boxes",
@@ -48,6 +50,7 @@ _PRE_NMS_MODES = frozenset(
         "oriented_rcnn_pre_nms",
         "rotated_fcos_pre_nms",
         "rotated_rtmdet_pre_nms",
+        "yolo_obb_pre_nms",
     }
 )
 
@@ -100,6 +103,10 @@ def _build_wrapper(
                 f"rotated_rtmdet_pre_nms requires RotatedRTMDet, got {mt}."
             )
         return RotatedRTMDetPreNmsExportWrapper(model, height=height, width=width)
+    if mode == "yolo_obb_pre_nms":
+        if not isinstance(model, YoloOBB):
+            raise ValueError(f"yolo_obb_pre_nms requires YoloOBB, got {mt}.")
+        return YoloOBBPreNmsExportWrapper(model, height=height, width=width)
     raise ValueError(f"Unknown mode: {mode}")
 
 
@@ -306,6 +313,11 @@ def build_export_meta(
         meta["fpn_strides"] = [int(s) for s in model.fpn_strides]
         meta["nms_pre"] = int(model.nms_pre)
         meta["min_bbox_size"] = float(model.min_bbox_size)
+    if mode == "yolo_obb_pre_nms" and isinstance(model, YoloOBB):
+        meta["fpn_strides"] = [int(s) for s in model.fpn_strides]
+        meta["nms_pre"] = int(model.nms_pre)
+        meta["min_bbox_size"] = float(model.min_bbox_size)
+        meta["reg_max"] = int(model.reg_max)
     return meta
 
 
@@ -343,12 +355,14 @@ def main() -> None:
             "rotated_fcos_heads",
             "rotated_fcos_pre_nms",
             "rotated_rtmdet_pre_nms",
+            "yolo_obb_pre_nms",
         ),
-        default="rotated_fcos_pre_nms",
+        default="rotated_rtmdet_pre_nms",
         help=(
-            "Default rotated_fcos_pre_nms (decode in ONNX, NMS in Python). "
+            "Default rotated_rtmdet_pre_nms (decode in ONNX, NMS in Python). "
             "Also: backbone | retinanet_heads | faster_rcnn_pre_nms | "
-            "oriented_rcnn_pre_nms | rotated_fcos_heads | rotated_rtmdet_pre_nms."
+            "oriented_rcnn_pre_nms | rotated_fcos_heads | rotated_fcos_pre_nms | "
+            "yolo_obb_pre_nms."
         ),
     )
     p.add_argument(

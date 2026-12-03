@@ -7,7 +7,7 @@ The export tool writes an **ONNX** graph plus sidecar metadata so a consumer can
 ```bash
 pip install -r export/requirements-runtime.txt
 python -m export demo
-python -m export infer --onnx ./onnx_export/model.onnx --images ./tiles --output ./onnx_export/predictions
+python -m export infer --onnx ./artifacts/onnx/model.onnx --images ./tiles --output ./artifacts/onnx/predictions
 ```
 
 Exporting a new graph from a checkpoint still needs oriented-det (and `onnx` / `onnxruntime` / `onnxscript` via `.[export]`). Producer export uses the TorchScript ONNX path (`dynamo=False`). From the repo root:
@@ -15,26 +15,27 @@ Exporting a new graph from a checkpoint still needs oriented-det (and `onnx` / `
 ```bash
 uv pip install -e ".[export]"
 odet export onnx \
-  --config runs/rotated_fcos/<ts>/config.json \
-  --checkpoint runs/rotated_fcos/<ts>/checkpoints/checkpoint_best.pth \
-  --output ./onnx_export/model.onnx
+  --config runs/rotated_rtmdet/<ts>/config.json \
+  --checkpoint runs/rotated_rtmdet/<ts>/checkpoints/checkpoint_best.pth \
+  --output ./artifacts/onnx/model.onnx
 ```
 
-`python -m export` is the same CLI. Default mode is `rotated_fcos_pre_nms`. Artifacts land in [`../onnx_export/`](../onnx_export/README.md). TensorFlow / SavedModel are not supported.
+`python -m export` is the same CLI. Default mode is `rotated_rtmdet_pre_nms`. Artifacts land in [`../artifacts/onnx/`](../artifacts/onnx/README.md). TensorFlow / SavedModel are not supported.
 
-Makefile wrappers (same defaults: FCOS DOTA 1× Hub weights):
+Makefile wrappers (same defaults: RTMDet-S DOTA 3× Hub weights):
 
 ```bash
-make export-onnx            # pretrained/rotated_fcos_*_dota_le90_1x → onnx_export/model.onnx
-make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp>
+make export-onnx            # pretrained/rotated_rtmdet_cspnext_s_dota_le90_3x → artifacts/onnx/model.onnx
+make export-onnx EXPERIMENT=runs/rotated_rtmdet/<timestamp>
+make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp> EXPORT_MODE=rotated_fcos_pre_nms
 make export-onnx EXPERIMENT=runs/oriented_rcnn/<timestamp> EXPORT_MODE=oriented_rcnn_pre_nms
 make export-onnx EXPERIMENT=runs/rotated_faster_rcnn/<timestamp> EXPORT_MODE=faster_rcnn_pre_nms
-make export-onnx EXPERIMENT=runs/rotated_rtmdet/<timestamp> EXPORT_MODE=rotated_rtmdet_pre_nms
-make export-demo            # plane image + NMS assertions → onnx_export/demo/
-make export-zip             # zip onnx_export/ (no __pycache__) → onnx_export.zip
+make export-onnx EXPERIMENT=runs/yolo_obb/<timestamp> EXPORT_MODE=yolo_obb_pre_nms
+make export-demo            # plane image + NMS assertions → artifacts/onnx/demo/
+make export-zip             # zip artifacts/onnx/ (no __pycache__) → artifacts/onnx.zip
 ```
 
-Download Hub weights first if you use the default checkpoint: `odet pretrained download rotated_fcos_dota_le90_1x`.
+Download Hub weights first if you use the default checkpoint: `odet pretrained download rotated_rtmdet_dota_le90_3x`.
 
 ## Deliverable
 
@@ -43,7 +44,7 @@ Download Hub weights first if you use the default checkpoint: `odet pretrained d
 | `model.onnx` | Backbone + head + box decode. Outputs padded pre-NMS tensors. |
 | `model.export_meta.json` | Input spec, `normalize_mean` / `std`, class names, NMS / score thresholds. |
 
-Python (this package; **no oriented-det**). The same files are copied into `onnx_export/` at export:
+Python (this package; **no oriented-det**). The same files are copied into `artifacts/onnx/` at export:
 
 | Module | Role |
 |--------|------|
@@ -60,7 +61,7 @@ ONNX outputs: `pre_nms_boxes`, `pre_nms_scores`, `pre_nms_labels`, `pre_nms_coun
 from PIL import Image
 from export.runtime import detect_image
 
-dets = detect_image(Image.open("tile.jpg"), "onnx_export/model.onnx")
+dets = detect_image(Image.open("tile.jpg"), "artifacts/onnx/model.onnx")
 # each det: cx, cy, w, h, angle_rad, score, label, class_name  (original image pixels)
 ```
 
@@ -72,10 +73,9 @@ An image that fits in the slice is one forward: the whole image is resized to `t
 
 Re-export so the sidecar picks up `window_size` and `overlap_pixels`. `odet export preds` also reads those fields from the experiment config.
 
-From the copied bundle only (no repo, no oriented-det):
+From the bundle directory (`artifacts/onnx` in this repo; `onnx/` after unzipping `artifacts/onnx.zip`):
 
 ```bash
-cd onnx_export
 pip install -r requirements-runtime.txt
 python demo.py
 python infer_onnx.py --onnx model.onnx --smoke
@@ -139,8 +139,9 @@ dets = detect_image(
 
 | `--mode` | Models | Notes |
 |----------|--------|--------|
-| `rotated_fcos_pre_nms` | Rotated FCOS | Default. Decode in ONNX; NMS in Python. |
-| `rotated_rtmdet_pre_nms` | Rotated RTMDet | Decode in ONNX; NMS in Python. |
+| `rotated_rtmdet_pre_nms` | Rotated RTMDet | Default. Decode in ONNX; NMS in Python. |
+| `yolo_obb_pre_nms` | YOLO-OBB | DFL decode in ONNX; NMS in Python. |
+| `rotated_fcos_pre_nms` | Rotated FCOS | Decode in ONNX; NMS in Python. |
 | `oriented_rcnn_pre_nms` | Oriented R-CNN | ROI decode in ONNX; NMS in Python. |
 | `faster_rcnn_pre_nms` | Rotated Faster R-CNN | ROI decode in ONNX; NMS in Python. |
 | `rotated_fcos_heads` / `retinanet_heads` / `backbone` | Tensor-only subgraphs | Full detections need decode + NMS elsewhere. |
@@ -154,14 +155,14 @@ User-facing walkthrough: [docs/examples/export.md](../docs/examples/export.md). 
 | [contract.json](contract.json) | ONNX I/O + preprocess / postprocess contract |
 | [wrappers.py](wrappers.py) | PyTorch modules traced to ONNX (producer) |
 | [preprocess.py](preprocess.py) | Image → ONNX tensor |
-| [nms.py](nms.py) | Rotated IoU / NMS (source; copied to `onnx_export/` on export) |
+| [nms.py](nms.py) | Rotated IoU / NMS (source; copied to `artifacts/onnx/` on export) |
 | [postprocess.py](postprocess.py) | Pre-NMS tensors → detections |
 | [runtime.py](runtime.py) | ORT inference helper |
 | [ort_runtime.py](ort_runtime.py) | ORT session cache / device |
 | [cli.py](cli.py) | `odet export` / `python -m export` (`onnx`, `infer`, `demo`, `preds`) |
 | [scripts/](scripts/README.md) | CLI implementations |
 | [demo/](demo/README.md) | Bundled plane image for `python -m export demo` |
-| [`../onnx_export/`](../onnx_export/README.md) | ONNX artifacts + copies of the consumer Python stack |
+| [`../artifacts/onnx/`](../artifacts/onnx/README.md) | ONNX artifacts + copies of the consumer Python stack |
 | [requirements-runtime.txt](requirements-runtime.txt) | Infer/demo deps (no oriented-det) |
 | [requirements-export.txt](requirements-export.txt) | Checkpoint → ONNX deps |
 | [tests/](tests/README.md) | Pytest |

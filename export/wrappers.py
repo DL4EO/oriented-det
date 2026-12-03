@@ -23,6 +23,7 @@ from oriented_det.models.rotated_rtmdet import (
     RotatedRTMDet,
     rotated_rtmdet_inference_pre_nms_padded,
 )
+from oriented_det.models.yolo_obb import YoloOBB, yolo_obb_inference_pre_nms_padded
 from oriented_det.models.utils import derive_fpn_strides_from_grid, extract_backbone_features
 
 
@@ -328,6 +329,36 @@ class RotatedRTMDetPreNmsExportWrapper(nn.Module):
         )
 
 
+class YoloOBBPreNmsExportWrapper(nn.Module):
+    """YOLO-OBB through DFL decode; outputs padded pre-NMS tensors.
+
+    Input: ``images`` ``[1, 3, H, W]`` float32 RGB, mean/std-normalized.
+    Outputs: ``pre_nms_boxes``, ``pre_nms_scores``, ``pre_nms_labels``, ``pre_nms_count``.
+    Final rotated NMS and production score filters run in ``export.postprocess``.
+    """
+
+    def __init__(
+        self,
+        model: YoloOBB,
+        height: int,
+        width: int,
+        max_candidates: int | None = None,
+    ) -> None:
+        super().__init__()
+        self.model = model
+        self.height = int(height)
+        self.width = int(width)
+        n_levels = max(1, len(model.fpn_strides))
+        self.max_candidates = int(max_candidates or (int(model.nms_pre) * n_levels))
+
+    def forward(
+        self, images: torch.Tensor
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        return yolo_obb_inference_pre_nms_padded(
+            self.model, images, self.max_candidates
+        )
+
+
 __all__ = [
     "BackboneExportWrapper",
     "RetinaNetBackboneHeadExportWrapper",
@@ -336,5 +367,6 @@ __all__ = [
     "RotatedFCOSHeadsExportWrapper",
     "RotatedFCOSPreNmsExportWrapper",
     "RotatedRTMDetPreNmsExportWrapper",
+    "YoloOBBPreNmsExportWrapper",
     "_ordered_fpn_values",
 ]

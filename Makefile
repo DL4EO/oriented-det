@@ -18,7 +18,7 @@ PYTHONPATH ?= $(shell pwd)
 # =============================================================================
 
 # Training / wizard / stats / lr-finder
-CONFIG ?= configs/oriented_rcnn/dota_le90_1x.json
+CONFIG ?= configs/rotated_rtmdet/dota_le90_3x_s.json
 
 # Sliding-window micro-batch for large-image inference (consumed by save_predictions / runtime.inference).
 # Default 8 in code; set auto to probe max GPU batch (can OOM on dense two-stage images).
@@ -42,10 +42,10 @@ IMAGE_DEMO_OUT_DIR ?= demo/out
 DEMO_DIR ?= demo
 
 # ONNX export (odet export; see export/README.md). Independent of CONFIG used by make train.
-EXPORT_CONFIG ?= configs/rotated_fcos/dota_le90_1x.json
-EXPORT_CKPT ?= pretrained/rotated_fcos_r50_fpn_dota_le90_1x-a87b6dba.pth
-EXPORT_MODE ?= rotated_fcos_pre_nms
-EXPORT_ARTIFACTS ?= onnx_export
+EXPORT_CONFIG ?= configs/rotated_rtmdet/dota_le90_3x_s.json
+EXPORT_CKPT ?= pretrained/rotated_rtmdet_cspnext_s_dota_le90_3x-3f6a1a0b.pth
+EXPORT_MODE ?= rotated_rtmdet_pre_nms
+EXPORT_ARTIFACTS ?= artifacts/onnx
 
 # Hugging Face Hub pretrained weights (see oriented_det/pretrained/manifest.json)
 HF_REPO_ID ?= dl4eo/oriented-det-pretrained
@@ -101,14 +101,14 @@ help:
 	@echo "  make demo                   - image_demo on all top-level images in DEMO_DIR ($(DEMO_DIR)) → $(IMAGE_DEMO_OUT_DIR)/"
 	@echo ""
 	@echo "=== ONNX export (odet export; ONNX only) ==="
-	@echo "  make export-onnx            - checkpoint → onnx_export/model.onnx + consumer sidecars"
+	@echo "  make export-onnx            - checkpoint → artifacts/onnx/model.onnx + consumer sidecars"
 	@echo "  make export-demo            - bundled plane image + NMS assertions"
-	@echo "  make export-verify          - ORT zeros smoke on onnx_export/model.onnx"
-	@echo "  make export-zip             - zip onnx_export/ → onnx_export.zip"
+	@echo "  make export-verify          - ORT zeros smoke on artifacts/onnx/model.onnx"
+	@echo "  make export-zip             - zip artifacts/onnx/ → artifacts/onnx.zip"
 	@echo "  make export-preds           - val inference with the ONNX bundle"
-	@echo "  make export-metrics         - offline mAP on newest onnx_export/predictions/"
+	@echo "  make export-metrics         - offline mAP on newest artifacts/onnx/predictions/"
 	@echo "  make export-test            - pytest export/tests/"
-	@echo "    EXPERIMENT=runs/<model>/<ts>  EXPORT_MODE=rotated_fcos_pre_nms|rotated_rtmdet_pre_nms|oriented_rcnn_pre_nms|faster_rcnn_pre_nms"
+	@echo "    EXPERIMENT=runs/<model>/<ts>  EXPORT_MODE=rotated_rtmdet_pre_nms|yolo_obb_pre_nms|rotated_fcos_pre_nms|oriented_rcnn_pre_nms|faster_rcnn_pre_nms"
 	@echo ""
 	@echo "=== Docs & tests ==="
 	@echo "  make docs-deps              - pip install -e \".[docs]\" (MkDocs + mkdocstrings)"
@@ -205,7 +205,7 @@ check-install:
 # --- Training & data prep ---
 # Train using CONFIG (checkpoint behavior from JSON checkpoint.* only)
 # Usage: make train
-#        make train CONFIG=configs/oriented_rcnn/dota_le90_1x.json
+#        make train CONFIG=configs/rotated_rtmdet/dota_le90_3x_s.json
 #        make train DEBUG=1   # extra debug logs (loss breakdown, per-class mAP, RPN/ROI stats)
 train: check-install
 	@echo "Starting training with config: $(CONFIG)"
@@ -530,11 +530,13 @@ clean:
 test:
 	PYTHONPATH=$(PYTHONPATH) $(PYTEST) $(TESTS)
 
-# --- ONNX export (odet export; artifacts in onnx_export/) ---
+# --- ONNX export (odet export; artifacts in artifacts/onnx/) ---
 # Usage:
 #   make export-onnx
-#   make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp>
+#   make export-onnx EXPERIMENT=runs/rotated_rtmdet/<timestamp>
+#   make export-onnx EXPERIMENT=runs/rotated_fcos/<timestamp> EXPORT_MODE=rotated_fcos_pre_nms
 #   make export-onnx EXPERIMENT=runs/oriented_rcnn/<timestamp> EXPORT_MODE=oriented_rcnn_pre_nms
+#   make export-onnx EXPERIMENT=runs/yolo_obb/<timestamp> EXPORT_MODE=yolo_obb_pre_nms
 export-onnx export-demo export-zip export-verify export-preds export-metrics:
 	@$(MAKE) -C export $@ \
 	  EXPERIMENT="$(EXPERIMENT)" \

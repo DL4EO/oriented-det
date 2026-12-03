@@ -47,11 +47,11 @@ def _print_help() -> None:
     print("Examples:")
     print(
         "  odet export onnx --config path/to/config.json "
-        "--checkpoint path/to/model.pth --output ./onnx_export/model.onnx"
+        "--checkpoint path/to/model.pth --output ./artifacts/onnx/model.onnx"
     )
     print(
-        "  odet export infer --onnx ./onnx_export/model.onnx "
-        "--images ./tiles --output ./onnx_export/predictions"
+        "  odet export infer --onnx ./artifacts/onnx/model.onnx "
+        "--images ./tiles --output ./artifacts/onnx/predictions"
     )
     print("  odet export demo")
     print("")

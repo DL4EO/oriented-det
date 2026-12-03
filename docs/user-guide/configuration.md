@@ -65,7 +65,7 @@ Must be one of the values accepted by `tools/train.py` (also sets `runs/<model_t
 | `rotated_retinanet` | `RotatedRetinaNet` | One-stage; focal head; no RPN/ROI |
 | `rotated_fcos` | `RotatedFCOS` | Anchor-free one-stage; centerness; no anchors/RPN/ROI |
 | `rotated_rtmdet` | `RotatedRTMDet` | CSPNeXt + PAFPN one-stage; SepBN head, dynamic soft-label assigner; `rtmdet_*` head knobs |
-| `yolo_obb` | `YoloOBB` | C2f CSP + PAFPN one-stage; DFL box head, task-aligned assigner; `yolo_obb_*` knobs; Hub `yolo_obb_dota_le90_12x` (**77.80%** Task 1) |
+| `yolo_obb` | `YoloOBB` | C2f CSP + PAFPN one-stage; DFL box head, task-aligned assigner; `yolo_obb_*` knobs; Hub `yolo_obb_dota_le90_12x` (**77.80%** SS Task 1), `yolo_obb_dota_le90_12x_ms` (**79.90%** MS/MS) |
 
 Base model fragments: `configs/_base_/models/oriented_rcnn_r50.json`, `rotated_faster_rcnn_r50.json`, `rotated_retinanet_r50.json`, `rotated_fcos_r50.json`, `rotated_rtmdet_cspnext_s.json` (`rotated_rtmdet_cspnext_tiny.json` has no Hub weights), `yolo_obb_s.json` / `yolo_obb_n.json`.
 
@@ -203,7 +203,7 @@ Top-level configs (inherit bases under `configs/_base_/`):
 
 | Config | Model | Use |
 |--------|-------|-----|
-| `configs/oriented_rcnn/dota_le90_1x.json` | Oriented R-CNN | **Default** `make train`; 1× DOTA pretrain (full recipe) |
+| `configs/oriented_rcnn/dota_le90_1x.json` | Oriented R-CNN | 1× DOTA pretrain (full recipe) |
 | `configs/oriented_rcnn/dota_le90_3x.json` | Oriented R-CNN | 3× pretrain (inherits 1×) |
 | `configs/rotated_faster_rcnn/dota_le90_1x.json` | Rotated Faster R-CNN | **Hub** 1× DOTA pretrain |
 | `configs/rotated_faster_rcnn/dota_le90_3x.json` | Rotated Faster R-CNN | 3× pretrain (inherits 1×; Hub Task 1 74.48%) |
@@ -219,7 +219,7 @@ Top-level configs (inherit bases under `configs/_base_/`):
 | `configs/rotated_fcos/dota_le90_1x_l1_kfiou_aux.json` | Rotated FCOS | 1× L1 + KFIoU aux |
 | `configs/rotated_fcos/hrsc2016_le90_1x.json` | Rotated FCOS | 1× HRSC2016 rIoU |
 | `configs/rotated_fcos/hrsc2016_le90_3x.json` | Rotated FCOS | 3× HRSC2016 rIoU |
-| `configs/rotated_rtmdet/dota_le90_3x_s.json` | Rotated RTMDet | **Hub** 3× DOTA CSPNeXt-S (AdamW, EMA, rotate ±180°; Task 1 **77.60%**) |
+| `configs/rotated_rtmdet/dota_le90_3x_s.json` | Rotated RTMDet | **Default** `make train`; Hub 3× DOTA CSPNeXt-S (AdamW, EMA, rotate ±180°; Task 1 **77.60%**) |
 | `configs/rotated_rtmdet/ossdd_le90_vh_1x_s.json` | Rotated RTMDet | 1× OSSDD VH finetune of the DOTA Hub checkpoint (12 epochs) |
 | `configs/yolo_obb/coco_300e_s.json` | YOLO-OBB | Horizontal COCO 300e trunk; Hub `yolo_obb_coco_300e` |
 | `configs/yolo_obb/dota_le90_12x_s_coco.json` | YOLO-OBB | **Hub** 12× DOTA from COCO (mosaic on, late cosine; Task 1 **77.80%**) |

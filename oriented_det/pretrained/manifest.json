@@ -149,6 +149,15 @@
       "eval_map50": 0.8013,
       "eval_task1_map50": 0.7780,
       "eval_report": "docs/eval-reports/yolo_obb_dota_le90_12x/model_analysis.md"
+    },
+    "yolo_obb_dota_le90_12x_ms": {
+      "filename": "yolo_obb_s_dota_le90_12x_ms-b6601847.pth",
+      "sha256": "b6601847fe8dd2c812222f01d624f77b148e3c580f108ad8d6fdf84f9aa19e53",
+      "source_recipe": "configs/yolo_obb/dota_le90_12x_s_coco_ms.json",
+      "experiment_dir": "runs/yolo_obb/20261126-162331",
+      "eval_map50": 0.8065,
+      "eval_task1_map50": 0.7990,
+      "eval_report": "docs/eval-reports/yolo_obb_dota_le90_12x_ms/model_analysis.md"
     }
   }
 }

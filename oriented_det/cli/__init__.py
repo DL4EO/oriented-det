@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import sys
+from importlib.metadata import version as _package_version
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -35,13 +36,16 @@ _COMMANDS: Dict[str, Tuple[str, str]] = {
 def _print_help() -> None:
     print("Usage: odet <command> [options]")
     print("")
+    print("Options:")
+    print("  -V, --version  Print installed package version and exit")
+    print("")
     print("Commands:")
     for name in sorted(_COMMANDS):
         print(f"  {name}")
     print("")
     print("Examples:")
-    print("  odet train --config configs/oriented_rcnn/dota_le90_1x.json")
-    print("  odet train-multi-gpu --config configs/oriented_rcnn/dota_le90_1x.json")
+    print("  odet train --config configs/rotated_rtmdet/dota_le90_3x_s.json")
+    print("  odet train-multi-gpu --config configs/rotated_rtmdet/dota_le90_3x_s.json")
     print("  odet preds --experiment-dir runs/oriented_rcnn/<id>")
     print("  odet export onnx --config path/to/config.json --checkpoint path/to/model.pth")
     print("  odet playground-csv --data-root /path/to/playground")
@@ -63,6 +67,9 @@ def main(argv: Optional[List[str]] = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help"):
         _print_help()
+        return
+    if argv[0] in ("-V", "--version"):
+        print(_package_version("oriented-det"))
         return
     cmd, rest = argv[0], argv[1:]
     if cmd in ("-h", "--help"):

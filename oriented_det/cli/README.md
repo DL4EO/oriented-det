@@ -1,6 +1,6 @@
 # odet CLI
 
-Install the package (`uv pip install -e .` or `pip install oriented-det`), then run subcommands via the **`odet`** entry point (see [`pyproject.toml`](../../pyproject.toml)). `python -m oriented_det.cli <command>` is equivalent.
+Install the package (`uv pip install -e .` or `pip install oriented-det`), then run subcommands via the **`odet`** entry point (see [`pyproject.toml`](../../pyproject.toml)). `python -m oriented_det.cli <command>` is equivalent. Use `odet --version` / `odet -V` to print the installed package version.
 
 | Command | Role |
 |---------|------|

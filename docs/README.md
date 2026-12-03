@@ -40,7 +40,8 @@ https://dl4eo.github.io/oriented-det/
 ## Structure
 
 - **docs/** — Source Markdown (this folder)
-- **roadmap.md** — Public release plan (v0.4.3 RTMDet MS Hub shipped at **80.13%** MS/MS Task 1; next v0.5–v0.5.2 Swin-T on the shared FPN; v0.6–v0.6.1 RoI Transformer ± Swin; v0.7 ReDet; v1.1 oriented DINO). YOLO-OBB MS Hub and recipe work on the six current models are optional, not releases
+- **roadmap.md** — Public release plan (v0.4.4 YOLO-OBB MS Hub shipped at **79.90%** MS/MS Task 1; v0.4.3 RTMDet MS Hub at **80.13%**; next v0.5–v0.5.2 Swin-T on the shared FPN; v0.6–v0.6.1 RoI Transformer ± Swin; v0.7 ReDet; v1.1 oriented DINO). Recipe work on the six current models remains optional
+- **getting-started/installation.md** — Install, CUDA/MPS, and [cloud GPU machine picks](getting-started/installation.md#cloud-gpus) (Scaleway, Google Cloud, Amazon AWS)
 - **user-guide/configuration.md** — Canonical JSON training config reference
 - **eval-reports/** — Published reports per Hub slug (markdown; most DOTA/HRSC slugs also ship `analysis_iou0.50.json`); see [eval-reports/README.md](eval-reports/README.md). Raw `predictions.json` lives in gitignored `predictions/`.
 - **examples/deploy.md** — Docker Tile Geo Process example
@@ -48,7 +49,6 @@ https://dl4eo.github.io/oriented-det/
 - **code-analysis-report.md** — Deep code/doc analysis (2026-06-15): inventory, validation, findings
 - **mkdocs.yml** — MkDocs configuration and nav
 - **site/** — Generated HTML (created by `mkdocs build`)
-
 API pages are generated from Python docstrings via `mkdocstrings`. See [documentation.md](documentation.md) for more on writing and building the docs.
 
 ## Further reading

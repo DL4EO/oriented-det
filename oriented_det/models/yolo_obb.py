@@ -30,6 +30,7 @@ from ..ops.probiou import probiou_loss_per_box
 from ..ops.rotated_ops import rotated_nms
 from .backbones.yolo_obb import Conv, build_yolo_obb_backbone
 from .bbox_coder import DistanceAnglePointCoder
+from .faster_rcnn_inference import PreNmsDetections, pad_pre_nms_detections
 from .oriented_rpn import norm_angle_le90
 from .rotated_fcos import Scale, generate_fpn_points
 from .rotated_rtmdet import dynamic_soft_label_assign_single, quality_focal_loss
@@ -542,7 +543,12 @@ def _level_topk_decode(
     score_threshold: float,
     nms_pre: int,
     min_bbox_size: float,
-) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Per-level top-k decode. Returns boxes, scores, labels, and a valid mask.
+
+    The mask is not applied here. Eager inference indexes with it. The ONNX
+    path zeros invalid rows so the gather stays a fixed length.
+    """
     cls_flat = cls_map.permute(1, 2, 0).reshape(-1, num_classes)
     bins_flat = bbox_map.permute(1, 2, 0).reshape(-1, 4 * reg_max)
     angle_flat = angle_map.permute(1, 2, 0).reshape(-1, 1)
@@ -564,7 +570,7 @@ def _level_topk_decode(
     valid = valid & (decoded[:, 2] > float(min_bbox_size)) & (decoded[:, 3] > float(min_bbox_size))
     valid = valid & (decoded[:, 2] > 0) & (decoded[:, 3] > 0)
     valid = valid & torch.isfinite(decoded).all(dim=1) & torch.isfinite(topk_scores)
-    return decoded[valid], topk_scores[valid], labels[valid]
+    return decoded, topk_scores, labels, valid
 
 
 def yolo_obb_decode_pre_nms(
@@ -586,7 +592,7 @@ def yolo_obb_decode_pre_nms(
     for cls_map, bbox_map, angle_map, pts, stride in zip(
         cls_per_level, bbox_per_level, angle_per_level, points, strides
     ):
-        boxes, scores, labels = _level_topk_decode(
+        boxes, scores, labels, valid = _level_topk_decode(
             cls_map,
             bbox_map,
             angle_map,
@@ -599,9 +605,9 @@ def yolo_obb_decode_pre_nms(
             nms_pre,
             min_bbox_size,
         )
-        boxes_l.append(boxes)
-        scores_l.append(scores)
-        labels_l.append(labels)
+        boxes_l.append(boxes[valid])
+        scores_l.append(scores[valid])
+        labels_l.append(labels[valid])
     device = cls_per_level[0].device
     if not boxes_l or all(b.numel() == 0 for b in boxes_l):
         return (
@@ -614,6 +620,90 @@ def yolo_obb_decode_pre_nms(
         torch.cat(scores_l, dim=0),
         torch.cat(labels_l, dim=0).to(dtype=torch.int64),
     )
+
+
+def yolo_obb_inference_pre_nms_padded(
+    model: "YoloOBB",
+    images: torch.Tensor,
+    max_candidates: int,
+) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Batch-1 export path: padded pre-NMS boxes/scores/labels + count.
+
+    Each FPN level always emits ``topk(min(nms_pre, H*W))`` rows (invalid rows
+    get score 0 and ``w=h=0``) so ONNX keeps a fixed-length gather and does not
+    need ``argsort`` / ``nonzero``. Final rotated NMS stays in Python.
+    Horizontal training (``force_horizontal``) still zeros the angle head, matching
+    ``YoloOBB.forward``.
+    """
+    if images.dim() != 4 or images.shape[0] != 1:
+        raise ValueError(
+            "yolo_obb_inference_pre_nms_padded expects images [1, 3, H, W]."
+        )
+
+    device = images.device
+    dtype = images.dtype
+    feature_list = extract_backbone_features(
+        model.backbone,
+        [images[0]],
+        use_checkpoint=False,
+        training=False,
+        include_pool_level=False,
+    )
+    feature_map_sizes = [(f.shape[2], f.shape[3]) for f in feature_list]
+    fpn_strides_live = derive_fpn_strides_from_grid(
+        (images.shape[2], images.shape[3]),
+        feature_map_sizes,
+        configured=model.fpn_strides,
+    )
+    cls_scores, bbox_preds, angle_preds = model.head(feature_list)
+    if model.force_horizontal:
+        angle_preds = [pred.new_zeros(pred.shape) for pred in angle_preds]
+    points = generate_fpn_points(
+        feature_map_sizes,
+        fpn_strides_live,
+        dtype=bbox_preds[0].dtype,
+        device=device,
+    )
+    boxes_l: List[torch.Tensor] = []
+    scores_l: List[torch.Tensor] = []
+    labels_l: List[torch.Tensor] = []
+    for cls_b, bbox_b, angle_b, pts, stride in zip(
+        cls_scores, bbox_preds, angle_preds, points, fpn_strides_live
+    ):
+        boxes_k, scores_k, labels_k, valid_k = _level_topk_decode(
+            cls_b[0],
+            bbox_b[0],
+            angle_b[0],
+            pts,
+            float(stride),
+            model.bbox_coder,
+            model.num_classes,
+            model.reg_max,
+            model.score_threshold,
+            model.nms_pre,
+            model.min_bbox_size,
+        )
+        boxes_k = torch.where(valid_k.unsqueeze(-1), boxes_k, torch.zeros_like(boxes_k))
+        scores_k = torch.where(valid_k, scores_k, torch.zeros_like(scores_k))
+        labels_k = torch.where(valid_k, labels_k, torch.zeros_like(labels_k))
+        boxes_l.append(boxes_k)
+        scores_l.append(scores_k)
+        labels_l.append(labels_k)
+
+    raw_boxes = torch.cat(boxes_l, dim=0)
+    raw_scores = torch.cat(scores_l, dim=0)
+    raw_labels = torch.cat(labels_l, dim=0)
+    pre_nms = PreNmsDetections(
+        raw_boxes, raw_scores, raw_labels.to(dtype=torch.int64)
+    )
+    boxes, scores, labels, _ = pad_pre_nms_detections(
+        pre_nms, max_candidates, device, dtype
+    )
+    # Live slots = all per-level top-k (invalids are score-0 / zero-size).
+    # Avoid argsort/nonzero so the graph stays ONNX-exportable.
+    live = min(int(raw_boxes.shape[0]), int(max_candidates))
+    count = raw_scores.new_zeros((), dtype=torch.int64) + live
+    return boxes, scores, labels, count
 
 
 def _apply_yolo_nms(
@@ -985,6 +1075,7 @@ __all__ = [
     "YoloOBB",
     "YoloOBBHead",
     "build_yolo_obb",
+    "yolo_obb_inference_pre_nms_padded",
     "dfl_expectation",
     "distribution_focal_loss",
     "elongated_angle_weight",
