@@ -2,14 +2,17 @@
 
 import math
 
+import pytest
 from PIL import Image
 
+from oriented_det.data.dota import DOTAAnnotation, DOTASample
 from oriented_det.data.rotates import (
     apply_random_train_rotate,
     apply_rotate_to_image,
     apply_rotate_to_rboxes,
 )
 from oriented_det.geometry.rbox import RBox
+from oriented_det.runtime.collate import create_collate_fn
 import oriented_det.data.rotates as rotates_mod
 
 
@@ -84,3 +87,55 @@ def test_random_rotate_prob_one_always_applies(monkeypatch):
     )
     assert math.isclose(out_boxes[0].cx, 50.0, abs_tol=1e-5)
     assert math.isclose(out_boxes[0].cy, 25.0, abs_tol=1e-5)
+
+
+def _collate_rotated_45(tmp_path, monkeypatch, boxes):
+    """Collate one 100×100 tile with a forced 45° rotate. ``boxes`` is (cx, cy, difficult)."""
+    monkeypatch.setattr(rotates_mod.random, "random", lambda: 0.0)
+    monkeypatch.setattr(rotates_mod.random, "uniform", lambda *_args, **_kwargs: 45.0)
+    path = tmp_path / "tile.png"
+    Image.new("RGB", (100, 100), (255, 255, 255)).save(path)
+    annotations = []
+    for cx, cy, difficult in boxes:
+        rbox = RBox(cx, cy, 8.0, 4.0, 0.0)
+        annotations.append(DOTAAnnotation("ship", difficult, rbox.to_polygon(), rbox))
+    sample = DOTASample(image_path=path, width=100, height=100, annotations=tuple(annotations))
+    collate = create_collate_fn(
+        {"ship": 1},
+        normalize=False,
+        resize_mode="fixed",
+        resize_to=(100, 100),
+        pad_size_divisor=1,
+        enable_flip_horizontal=False,
+        enable_flip_vertical=False,
+        enable_flip_diagonal=False,
+        enable_random_rotate=True,
+        random_rotate_prob=1.0,
+        random_rotate_angle_range=180.0,
+        difficult_strategy="ignore",
+    )
+    images, targets = collate([sample])
+    return images[0], targets[0]
+
+
+def test_collate_drops_boxes_whose_center_leaves_the_tile(tmp_path, monkeypatch):
+    """The tile corners are 70.7 px from the centre, so a 45° rotate moves them off the canvas."""
+    _, target = _collate_rotated_45(
+        tmp_path,
+        monkeypatch,
+        [(50.0, 50.0, 0), (95.0, 5.0, 0), (50.0, 60.0, 1), (5.0, 95.0, 1)],
+    )
+    assert target["rboxes"].shape == (1, 5)
+    assert target["labels"].tolist() == [1]
+    assert target["rboxes"][0, :2].tolist() == pytest.approx([50.0, 50.0], abs=1e-4)
+    assert target["rboxes_ignore"].shape == (1, 5)
+    assert target["labels_ignore"].tolist() == [1]
+
+
+def test_collate_keeps_the_unrotated_tile_when_no_box_would_remain(tmp_path, monkeypatch):
+    image, target = _collate_rotated_45(tmp_path, monkeypatch, [(95.0, 5.0, 0)])
+    assert target["rboxes"].shape == (1, 5)
+    assert target["rboxes"][0, :2].tolist() == pytest.approx([95.0, 5.0], abs=1e-4)
+    assert target["rboxes"][0, 4].item() == pytest.approx(0.0, abs=1e-6)
+    # A rotated white tile has black corners.
+    assert image[:, 0, 0].min().item() == pytest.approx(1.0)

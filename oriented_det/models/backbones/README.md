@@ -5,6 +5,8 @@ Feature extractors for detectors:
 | Module | Role |
 |--------|------|
 | `resnet_fpn.py` | ResNet + FPN (`setup_backbone`, MMDet-style returned layers) |
+| `pkinet.py` | PKINet-S + FPN. ImageNet load is strict after dropping the classifier `head`. The official zoo file also pickles MMEngine objects beside `state_dict`; those are ignored. `stem.*` must equal `stages.0.*` (the reference registers the stem twice). BatchNorm is trainable. `pkinet_s` rejects `frozen_stages` and any `trainable_layers` other than 5. |
+| `pkinet_v2.py` | PKINet-v2-S + FPN (channels 64, 128, 320, 512). Training graph only: five PKS branches, no fused 19×19 deploy kernel. ImageNet load is strict after dropping `head`. BatchNorm is trainable. `pkinet_v2_s` rejects `frozen_stages` and any `trainable_layers` other than 5. |
 | `cspnext.py` | CSPNeXt + PAFPN. ImageNet load is `strict=True` after dropping the classifier `head` and aliasing `depthwise_conv` / `pointwise_conv` to `depthwise` / `pointwise`. |
 | `utils.py` | Backbone helpers shared by model constructors |
 

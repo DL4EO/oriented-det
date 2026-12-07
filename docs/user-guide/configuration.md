@@ -126,7 +126,7 @@ Class-tile oversampling is off unless `class_tile_oversample_classes` is a non-e
 
 ### `model` (by detector)
 
-**Shared:** `backbone`, `pretrained_backbone`, `frozen_stages` / `trainable_layers`, `fpn_*`, `anchor_scales`, `anchor_ratios`, `target_means` / `target_stds`, `inference_pre_nms_score_threshold`, `final_nms_*`, `max_detections_per_image`, `use_hbb_for_matching`.
+**Shared:** `backbone`, `pretrained_backbone`, `pretrained_backbone_path` (local ImageNet file for `pkinet_s` and `pkinet_v2_s`), `frozen_stages` / `trainable_layers`, `fpn_*`, `anchor_scales`, `anchor_ratios`, `target_means` / `target_stds`, `inference_pre_nms_score_threshold`, `final_nms_*`, `max_detections_per_image`, `use_hbb_for_matching`.
 
 | Key | Oriented R-CNN | Rotated Faster R-CNN | RetinaNet |
 |-----|----------------|----------------------|-----------|

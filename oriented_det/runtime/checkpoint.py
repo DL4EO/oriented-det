@@ -224,7 +224,9 @@ def load_model_from_checkpoint(checkpoint_path: str, config_path: str, device: s
     model_kwargs = {
         'num_classes': num_classes,
         'backbone_name': config.model.backbone if config.model else 'resnet50',
-        'pretrained_backbone': config.model.pretrained_backbone if config.model else False,
+        # The detector checkpoint overwrites every weight. Skip the ImageNet
+        # download (ResNet) or local file (PKINet) that training used.
+        'pretrained_backbone': False,
     }
     if config.model:
         # Loss/decode and matching settings (must match training-time model construction)
@@ -333,6 +335,7 @@ def load_model_from_checkpoint(checkpoint_path: str, config_path: str, device: s
         oriented_kwargs['roi_use_hbb_for_matching'] = getattr(
             config.model, 'roi_use_hbb_for_matching', False
         )
+        oriented_kwargs['frozen_stages'] = getattr(config.model, 'frozen_stages', None)
         model = OrientedRCNN(**oriented_kwargs)
     elif 'retinanet' in model_type_lower:
         m = config.model

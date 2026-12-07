@@ -336,12 +336,14 @@ def setup_backbone(
     trainable_layers: int = 5,
     returned_layers: Optional[List[int]] = None,
     use_p6p7_extra_levels: bool = False,
+    pretrained_backbone_path: Optional[str] = None,
+    frozen_stages: Optional[int] = None,
 ) -> Tuple[nn.Module, int]:
     """Setup backbone and return backbone module and output channels.
 
     Args:
-        backbone: Optional backbone module (if None, creates ResNet+FPN)
-        backbone_name: Name of backbone to create ("resnet18", "resnet50", etc.)
+        backbone: Optional backbone module (if None, creates ResNet+FPN, PKINet-S+FPN for ``pkinet_s``, or PKINet-v2-S+FPN for ``pkinet_v2_s``)
+        backbone_name: Name of backbone to create ("resnet18", "resnet50", "pkinet_s", "pkinet_v2_s")
         pretrained_backbone: Whether to use pretrained backbone weights
         trainable_layers: Number of backbone layers to keep trainable
         returned_layers: ResNet stages for FPN (e.g. [2,3,4] for MMRotate C3–C5 only)
@@ -356,13 +358,42 @@ def setup_backbone(
         raise RuntimeError("PyTorch is required.")
 
     if backbone is None:
-        backbone = build_resnet_fpn_backbone(
-            backbone_name,
-            pretrained=pretrained_backbone,
-            trainable_layers=trainable_layers,
-            returned_layers=returned_layers,
-            use_p6p7_extra_levels=use_p6p7_extra_levels,
-        )
+        if backbone_name in ("pkinet_s", "pkinet_v2_s"):
+            if frozen_stages is not None or int(trainable_layers) != 5:
+                raise ValueError(
+                    f"{backbone_name} trains every stage with live BatchNorm. "
+                    f"Got frozen_stages={frozen_stages!r} and trainable_layers={trainable_layers!r}; "
+                    "use frozen_stages null and trainable_layers 5."
+                )
+            if returned_layers not in (None, [1, 2, 3, 4]):
+                raise ValueError(
+                    f"{backbone_name} FPN uses all four stages (returned_layers null or [1, 2, 3, 4]). "
+                    f"Got {returned_layers!r}."
+                )
+            if backbone_name == "pkinet_s":
+                from .backbones.pkinet import build_pkinet_fpn_backbone
+
+                backbone = build_pkinet_fpn_backbone(
+                    backbone_name,
+                    pretrained=pretrained_backbone,
+                    pretrained_path=pretrained_backbone_path,
+                )
+            else:
+                from .backbones.pkinet_v2 import build_pkinet_v2_fpn_backbone
+
+                backbone = build_pkinet_v2_fpn_backbone(
+                    backbone_name,
+                    pretrained=pretrained_backbone,
+                    pretrained_path=pretrained_backbone_path,
+                )
+        else:
+            backbone = build_resnet_fpn_backbone(
+                backbone_name,
+                pretrained=pretrained_backbone,
+                trainable_layers=trainable_layers,
+                returned_layers=returned_layers,
+                use_p6p7_extra_levels=use_p6p7_extra_levels,
+            )
     
     # Get backbone output channels (typically 256 for FPN)
     if hasattr(backbone, 'out_channels'):

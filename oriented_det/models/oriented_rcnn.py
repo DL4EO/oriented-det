@@ -779,6 +779,8 @@ class OrientedRCNN(ClassWeightsMixin, GroupedCeMixin, nn.Module):
         backbone=None,
         backbone_name: str = "resnet50",
         pretrained_backbone: bool = False,
+        pretrained_backbone_path: Optional[str] = None,
+        frozen_stages: Optional[int] = None,
         trainable_layers: int = 5,
         anchor_scales: Optional[List[float]] = None,
         anchor_ratios: Optional[List[float]] = None,
@@ -870,6 +872,8 @@ class OrientedRCNN(ClassWeightsMixin, GroupedCeMixin, nn.Module):
             backbone=backbone,
             backbone_name=backbone_name,
             pretrained_backbone=pretrained_backbone,
+            pretrained_backbone_path=pretrained_backbone_path,
+            frozen_stages=frozen_stages,
             trainable_layers=trainable_layers,
             returned_layers=returned_layers,
         )

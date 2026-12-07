@@ -26,6 +26,8 @@ make dota-submit EXPERIMENT=hf://yolo_obb_dota_le90_12x_ms TEST_DIR=/path/to/dat
 
 The MS `dota-submit` line is the unmodified protocol (**78.14**). The advertised **79.90** also drops helicopters under 24 px and uses score **0.01** / NMS **0.3**.
 
+**MS/MS** is a DOTA leaderboard experiment. The rank uses test rates 0.5 / 1.0 / 1.5. The advertised **79.90** is that protocol. The same weights at one scale score **76.32**, below the SS Hub **77.80**, because they detect the small helicopter bodies (lesson [112](../../tutorial/112_yolo_obb_ms_one_image.ipynb)). Removing helicopter boxes under 24 px on that MS/SS submit raises Task 1 to **78.05**, above the SS Hub. A finetune, and commercial imagery at one ground sample distance, are still a one-canvas job with no three-rate merge. The **79.90** line does not measure them.
+
 ## Lessons learned
 
 Ablations on the same COCO trunk and single-scale 1024 / overlap-200 tiles (Task 1 is the score that counts; leaky val over-ranks some knobs):
@@ -33,7 +35,7 @@ Ablations on the same COCO trunk and single-scale 1024 / overlap-200 tiles (Task
 - **Loss and assigner.** ProbIoU beats rIoU on mAP50. Late cosine is a real gain and is what the 12× recipe keeps. QFL is a small win. Dynamic soft raises leaky (and swimming-pool) and spends AP75 — leave it off.
 - **Schedule and aug.** Mosaic on + scale 0.9 + DFL 0.75 + 144 epochs is the jump to RTMDet parity (77.80). More epochs at full LR, a mosaic-off tail, and a native-tile fine-tune all raised leaky and lowered Task 1.
 - **Optimizer.** SGD with gradient accumulation 8 cut steps 8×; the restarted classifier did not move (epoch-20 leaky ~44). AdamW with one step per batch is the working optimizer at batch 4 on this GPU.
-- **Multiscale Task 1.** Hub `yolo_obb_dota_le90_12x_ms`, run `runs/yolo_obb/20261126-162331`. Published MS/MS is **79.90** (AP75 58.30, COCO 53.05): score 0.01, NMS 0.3, helicopter boxes under 24 px removed. That is ahead of published YOLO11s-obb **79.5**. Ultralytics tables are multiscale, so that comparison stays on this MS/MS number. The unmodified submit was **78.14**; the same helicopter cut at score 0.05 / NMS 0.1 was **79.48**. Plane on the published submit is **85.31**. A long-side cut on plane lowers leaky val AP. **MS/SS** on the same weights is **76.32** (AP75 53.86), below the SS Hub **77.80**. The same helicopter cut on that MS/SS submit is **78.05** (AP75 54.24, COCO 50.53; helicopter 77.73). Other classes match the unmodified MS/SS submit. Mixup and true batch-32 SGD were not tested.
+- **Multiscale Task 1.** Hub `yolo_obb_dota_le90_12x_ms`, run `runs/yolo_obb/20261126-162331`. Published MS/MS is **79.90** (AP75 58.30, COCO 53.05): score 0.01, NMS 0.3, helicopter boxes under 24 px removed. That is ahead of published YOLO11s-obb **79.5**. Ultralytics tables are multiscale, so that comparison stays on this MS/MS number. The unmodified submit was **78.14**; the same helicopter cut at score 0.05 / NMS 0.1 was **79.48**. Plane on the published submit is **85.31**. A long-side cut on plane lowers leaky val AP. **MS/SS** on the same weights is **76.32** (AP75 53.86), below the SS Hub **77.80** because of those small helicopter bodies. The same helicopter cut on that MS/SS submit is **78.05** (AP75 54.24, COCO 50.53; helicopter 77.73). Other classes match the unmodified MS/SS submit. Mixup and true batch-32 SGD were not tested.
 
 ## Training notes
 

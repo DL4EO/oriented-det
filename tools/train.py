@@ -854,6 +854,54 @@ def print_wizard_recommendations(
     print(f"{'='*80}\n")
 
 
+def _detector_checkpoint_to_load(config) -> Optional[Path]:
+    """Detector checkpoint training will apply, using the same selection as the load block."""
+    from oriented_det.pretrained import ensure_checkpoint
+
+    checkpoint_path = None
+    raw = getattr(config.checkpoint, "load_from_checkpoint", None)
+    if raw is not None and str(raw).strip():
+        direct = ensure_checkpoint(raw, quiet=True)
+        if direct.exists():
+            checkpoint_path = direct
+    experiment = getattr(config.checkpoint, "load_from_experiment", None)
+    if checkpoint_path is None and experiment:
+        checkpoint_dir = Path(experiment) / "checkpoints"
+        latest = None
+        if checkpoint_dir.exists():
+            epoch_files = sorted(checkpoint_dir.glob("checkpoint_epoch_*.pth"), reverse=True)
+            if epoch_files:
+                latest = epoch_files[0]
+        if config.checkpoint.resume_from_checkpoint_epoch:
+            checkpoint_path = latest if (latest and latest.exists()) else None
+        else:
+            from oriented_det.train.utils import get_best_checkpoint_path
+
+            checkpoint_path = get_best_checkpoint_path(checkpoint_dir)
+            if checkpoint_path is None and latest and latest.exists():
+                checkpoint_path = latest
+    return checkpoint_path
+
+
+_PKINET_BACKBONES = frozenset({"pkinet_s", "pkinet_v2_s"})
+
+
+def _pkinet_load_imagenet(config) -> bool:
+    """False when a full detector checkpoint will replace every PKINet weight.
+
+    A missing checkpoint path, or a selective restore, still loads ImageNet.
+    """
+    if getattr(config.model, "backbone", None) not in _PKINET_BACKBONES:
+        return bool(config.model.pretrained_backbone)
+    if not bool(config.model.pretrained_backbone):
+        return False
+    include = getattr(config.checkpoint, "load_include_prefixes", None)
+    exclude = getattr(config.checkpoint, "load_exclude_prefixes", None)
+    if include or exclude:
+        return True
+    return _detector_checkpoint_to_load(config) is None
+
+
 def create_model_from_config(
     config: TrainingExperimentConfig,
     num_classes: int,
@@ -963,7 +1011,13 @@ def create_model_from_config(
         model = OrientedRCNN(
             num_classes=num_classes,
             backbone_name=config.model.backbone,
-            pretrained_backbone=config.model.pretrained_backbone,
+            pretrained_backbone=(
+                _pkinet_load_imagenet(config)
+                if config.model.backbone in _PKINET_BACKBONES
+                else config.model.pretrained_backbone
+            ),
+            pretrained_backbone_path=getattr(config.model, "pretrained_backbone_path", None),
+            frozen_stages=frozen_stages,
             trainable_layers=trainable_layers,
             anchor_scales=config.model.anchor_scales,
             returned_layers=fpn_returned_layers,

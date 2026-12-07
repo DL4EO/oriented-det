@@ -67,7 +67,7 @@ Encoded Smooth L1 (main or aux) applies **directly to all five encoded channels*
 
 - **FPN levels:** the RPN runs on all 5 levels (P2–P6, strides 4–64; `include_pool_level=True` keeps torchvision's stride-64 max-pool level). **Both** two-stage detectors restrict ROI extraction to the **first 4 FPN levels** (strides 4–32): `horizontal_roi_align` (Rotated Faster R-CNN) and `oriented_roi_align` (Oriented R-CNN), matching MMRotate `SingleRoIExtractor` / `RotatedSingleRoIExtractor`. When `Pad(size_divisor=32)` leaves a side not divisible by 64, P6 `max_pool` is anisotropic (`derive_fpn_strides_from_grid` then uses configured `[4, 8, 16, 32, 64]`, same as MMRotate).
 - **RoIAlign:** `horizontal_roi_align` uses `aligned=True` (half-pixel aligned), matching mmcv's `RoIAlign` default.
-- **Backbone BN:** frozen statistics (`FrozenBatchNorm2d`) by default, matching MMRotate `norm_eval=True`. See `backbones/README.md`.
+- **Backbone BN:** frozen statistics (`FrozenBatchNorm2d`) by default, matching MMRotate `norm_eval=True`. See `backbones/README.md`. `pkinet_s` and `pkinet_v2_s` are the exceptions: every BatchNorm is trainable, and `frozen_stages` must be null.
 - **Loss normalization:** RPN and ROI SmoothL1 box-regression losses are summed over positives and divided by the **total** number of sampled anchors/RoIs (MMDet `avg_factor`), including Oriented R-CNN midpoint RPN and oriented ROI stages.
 - **Assignment IoU:** RPN stages use HBB IoU when `use_hbb_for_matching: true` (MMRotate horizontal RPN). Oriented R-CNN ROI matching uses rotated IoU by default (`roi_use_hbb_for_matching: false`). RetinaNet Hub DOTA default is OBB (`false`); circum-HBB is the `*_hbb` recipes. Base model JSON is also OBB (`false`).
 

@@ -4,6 +4,20 @@ All notable changes to OrientedDet will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-07
+
+PKINet backbones on Oriented R-CNN. PKINet-v2-S 1× official Task 1 **76.71%** (AP75 51.88, COCO mAP 47.70), level with ResNet-50 1× **76.73%** (AP75 50.24). The 3× recipe is in the tree and has not been trained. The authors' published **80.46%** is their 36-epoch run.
+
+### Added
+
+- **PKINet-S and PKINet-v2-S** — FPN backbones with a local ImageNet file (`pretrained_backbone_path`). Recipes: [`dota_le90_1x_pkinet_v2_s.json`](../configs/oriented_rcnn/dota_le90_1x_pkinet_v2_s.json) (the **76.71%** run), [`dota_le90_3x_pkinet_v2_s.json`](../configs/oriented_rcnn/dota_le90_3x_pkinet_v2_s.json) (36 epochs, random rotate, batch 4 with 2 accumulated steps, AdamW 0.0001), and [`dota_le90_3x_pkinet_s.json`](../configs/oriented_rcnn/dota_le90_3x_pkinet_s.json). A full detector checkpoint skips the ImageNet file. LayerNorm joins BatchNorm and GroupNorm in the weight-decay norm group.
+- **Lesson 112** — [`112_yolo_obb_ms_one_image.ipynb`](../tutorial/112_yolo_obb_ms_one_image.ipynb). When a helicopter body counts, and why the MS/MS Task 1 rank is a three-rate leaderboard protocol.
+
+### Changed
+
+- **Random rotate drops boxes that leave the tile** — after the canvas rotate (mosaic off), a box whose center is outside the canvas is removed, as MMRotate `PolyRandomRotate.filter_border` does. When no real box would remain, the tile is kept un-rotated. This changes training for every recipe with `enable_random_rotate` on tiles where mosaic is not applied. Published weights are unaffected until retrained.
+- **GPU rotated IoU** — containment tests one edge at a time, and the chunk budget counts the cross products as well as the point delta. Budgeting only the delta ran out of memory on a 22 GiB GPU during ROI matching.
+
 ## [0.4.4] - 2026-12-03
 
 YOLO-OBB multi-scale Hub. `yolo_obb_dota_le90_12x_ms` official Task 1 **79.90%** MS/MS. RTMDet-S MS Hub stays ahead at **80.13%**. YOLO-OBB ONNX pre-NMS export ships in the same release.

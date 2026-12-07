@@ -124,9 +124,79 @@ Our implementation is compatible with MMRotate's Oriented R-CNN implementation:
 |------|---------|
 | [`dota_le90_1x.json`](./dota_le90_1x.json) | **Full DOTA 1× recipe** — Smooth L1 main + ProbIoU aux (`roi_box_reg_aux_weight` 0.1). Official Task 1 **76.73%** (AP75 50.24). Deploy `production.score_threshold` **0.55** (eval-val F1 0.60 − 0.05). Hub: `oriented_rcnn_dota_le90_1x`. |
 | [`dota_le90_3x.json`](./dota_le90_3x.json) | **3× DOTA pretrain** — inherits 1×; 36 epochs, milestones [24, 33]. Deploy `production.score_threshold` **0.55** (eval-val F1 0.60 − 0.05). Hub: `oriented_rcnn_dota_le90_3x`. **Advertised zoo / finetune init is 1×** — see [1x vs 3x](#1x-vs-3x). |
+| [`dota_le90_3x_pkinet_s.json`](./dota_le90_3x_pkinet_s.json) | **PKINet-S, 3×** — inherits 1×; 36 epochs, milestones [24, 33]. Published PKINet-S Oriented R-CNN comparison is **78.39%** DOTA-v1.0 Task 1. This recipe does not claim that number. See [PKINet-S](#pkinet-s-3x). |
+| [`dota_le90_1x_pkinet_v2_s.json`](./dota_le90_1x_pkinet_v2_s.json) | **PKINet-v2-S, 1×** — inherits 1×; AdamW 0.0001. Official Task 1 **76.71%** (AP75 51.88, COCO mAP 47.70). ResNet-50 1× is **76.73%** (AP75 50.24). The published **80.46%** is the authors' 36-epoch recipe. See [PKINet-v2-S](#pkinet-v2-s-1x). |
+| [`dota_le90_3x_pkinet_v2_s.json`](./dota_le90_3x_pkinet_v2_s.json) | **PKINet-v2-S, 3×** — inherits the 1× v2 recipe; 36 epochs, milestones [24, 33], random rotate p=0.5 ±180° (storage-tank and roundabout at right angles), batch 4 with 2 accumulated steps (effective batch 8, LR 0.0001). Not trained. The published **80.46%** is this schedule at batch 8. See [PKINet-v2-S 3×](#pkinet-v2-s-3x). |
 | [`hrsc2016_le90_1x.json`](./hrsc2016_le90_1x.json) | **1× HRSC2016** — native XML loader, single-class ship, `keep_ratio` + pad-32, H+V+diagonal flips (random rotate **off**), Smooth L1 + ProbIoU aux (`roi_box_reg_aux_weight` 0.1); model/eval-val/production NMS **0.1**, `max_detections_per_image` **2000**. Deploy `production.score_threshold` **0.85** (eval-val F1 0.90 − 0.05). |
 | [`hrsc2016_le90_3x.json`](./hrsc2016_le90_3x.json) | **3× HRSC2016** — inherits 1×; 36 epochs, milestones [24, 33], `lr_scheduler_gamma` 0.1, random rotate p=0.5 **±20°**. Hub: `oriented_rcnn_hrsc2016_le90_3x`. |
 | [`hrsid_le90_1x.json`](./hrsid_le90_1x.json) | **1× HRSID** — native COCO, keep-ratio 800 + pad-32, finetune `hf://oriented_rcnn_dota_le90_1x` (1-way ship re-init). 12 epochs. Wei HBB AP50 **>84.7%**; OrientedDet OBB not yet run. No Hub. |
+
+### PKINet-S 3×
+
+[`dota_le90_3x_pkinet_s.json`](./dota_le90_3x_pkinet_s.json) inherits the DOTA 1× recipe and swaps in PKINet-S on the repo 3× schedule (36 epochs, milestones [24, 33]). The published PKINet-S Oriented R-CNN number is **78.39%** DOTA-v1.0 Task 1. This recipe does not claim that result. The gaps are below.
+
+Download the ImageNet-300e PKINet-S backbone from the [PKINet model zoo](https://github.com/PKINet/PKINet) (PKINet-S backbone, ImageNet, 300 epochs). That link is a share page, not a direct file. A maintainer mirror is on [Baidu Pan](https://pan.baidu.com/s/1ZGVE4g1-ww00pBEfbZPWhQ?pwd=raem) (issue 7, password `raem`). The recipe reads `pretrained/pkinet_s_pretrain.pth` from the repository root. The zoo file is an MMEngine checkpoint; the loader keeps the tensors and ignores the logged buffers.
+
+```bash
+odet train --config configs/oriented_rcnn/dota_le90_3x_pkinet_s.json
+```
+
+Single L4, batch 2, AMP off, several days. A fresh start raises if the ImageNet file is missing. Resume from a full detector checkpoint does not read it. A selective restore (`load_include_prefixes` / `load_exclude_prefixes`) still does. If batch 2 runs out of memory, turn `use_amp` on before lowering the batch size.
+
+`make eval-val` on this recipe is leaky: the 1× dataset puts val tiles in train. The number that counts is official Task 1.
+
+Differences from the published setup:
+
+- **Schedule.** The published config is `schedule_30e`: 30 epochs, milestones [16, 22, 27]. This recipe uses the repo 3× schedule: 36 epochs, milestones [24, 33].
+- **Batch size.** The official comments say 4 GPUs × 2 images (batch 8) with SyncBN at LR 0.0002. This recipe is batch 2 with plain BN, so BN statistics come from 2 images and there are 4× as many optimizer steps at the same LR. This is the largest gap.
+- **BN constants.** The official detection config swaps in SyncBN without eps or momentum, so it trained at PyTorch defaults (1e-5, 0.1). This recipe uses the backbone defaults, 0.001 / 0.03.
+- **ROI loss.** `dota_le90_1x.json` carries a ProbIoU auxiliary loss at weight 0.1. The published head is Smooth L1 only.
+- **Warmup.** This repo ramps LR from 0 over 500 steps. The official schedule starts at one third.
+
+### PKINet-v2-S 1×
+
+[`dota_le90_1x_pkinet_v2_s.json`](./dota_le90_1x_pkinet_v2_s.json) inherits the DOTA 1× recipe and swaps in PKINet-v2-S with the official v2 AdamW settings (lr 0.0001, weight decay 0.05, betas 0.9 / 0.999). Norm and bias decay stay at 1. Random rotate stays off, matching the official 30-epoch v2 config and this repo's ResNet-50 1× run.
+
+Run `runs/oriented_rcnn/20261205-050225` (`best_mAP_0.80.pth`, epoch 12) scores **76.71%** official DOTA-v1.0 Task 1 (AP75 **51.88**, COCO mAP **47.70**). ResNet-50 1× is **76.73%** (AP75 50.24, COCO mAP 46.59). AP50 is a tie; localization is ahead. In-train leaky val at score ≥ 0.30 was **79.61%**, 2.90 points above the hidden test. The published PKINet-v2-S number is **80.46%**, from a 36-epoch recipe with random rotate at batch 8. This 1× run does not claim that result.
+
+The recipe reads `pretrained/pkinet-v2-s_pretrain.pth.tar` from the repository root (PKINet-v2-S ImageNet, from the [PKINet model zoo](https://github.com/PKINet/PKINet)).
+
+```bash
+odet train --config configs/oriented_rcnn/dota_le90_1x_pkinet_v2_s.json
+```
+
+Single L4, batch 2, AMP off, about two days if an epoch stays near four hours. A fresh start raises if the ImageNet file is missing. Resume from a full detector checkpoint does not read it. A selective restore (`load_include_prefixes` / `load_exclude_prefixes`) still does. If batch 2 runs out of memory, turn `use_amp` on before lowering the batch size.
+
+`make eval-val` on this recipe is leaky: the 1× dataset puts val tiles in train. The number that counts is official Task 1.
+
+Differences from the published setup:
+
+- **Schedule.** The published config is 36 epochs with milestones [24, 33] and random rotate (p 0.5, ±180°, storage-tank and roundabout at right angles). This recipe is the repo 1× schedule: 12 epochs, milestones [8, 11], flips only.
+- **Batch size.** The official comment is lr 0.0001 at 4 GPUs × 2 images (batch 8) with SyncBN. This recipe is batch 2 with plain BN, so BN statistics come from 2 images and there are 4× as many optimizer steps at the same LR.
+- **Warmup.** This repo ramps LR from 0 over 500 steps. The official schedule starts at one third.
+- **ROI loss.** `dota_le90_1x.json` carries a ProbIoU auxiliary loss at weight 0.1. The published head is Smooth L1 only.
+
+### PKINet-v2-S 3×
+
+[`dota_le90_3x_pkinet_v2_s.json`](./dota_le90_3x_pkinet_v2_s.json) inherits the 1× v2 recipe. It changes three things:
+
+- **Schedule.** 36 epochs with milestones [24, 33].
+- **Random rotate.** p=0.5, ±180°, with storage-tank and roundabout restricted to 90° steps. That is the official 3× pipeline (`PolyRandomRotate`, `rect_classes` 9 and 11 in the MMRotate DOTA order). A box whose center leaves the tile is dropped, as `PolyRandomRotate` does. On 4,000 training tiles that is 3.3% of the boxes, and 1.0% of the tiles keep their un-rotated version because no box would remain.
+- **Effective batch 8.** Batch 4 with `gradient_accumulation_steps` 2, and `lr_scaling_with_accumulation` set to `"none"`, so AdamW stays at 0.0001. The official run is 4 GPUs × 2 images at that rate. One epoch is about 1,712 optimizer steps instead of 6,846. Warmup is still 500 optimizer steps, 4,000 images, the same as the official 500 iterations. BN statistics come from 4 images. Batch 4 with AMP off peaked at 17.2 GB of 23.0 GB on this L4. Batch 8 does not fit: the backbone forward filled 21.75 GB and the run died on batch 0.
+
+Validation stays every 4 epochs. That cadence does not change the weights.
+
+```bash
+odet train --config configs/oriented_rcnn/dota_le90_3x_pkinet_v2_s.json
+```
+
+A batch-4 probe of this recipe ran its first 9 batches at 5.04 s each. At that rate an epoch is about 4.8 hours and 36 epochs about 7 days. The 1× run sped up after its first few hundred batches (2.06 s at the start, 1.66 s averaged over the epoch), so this run is likely shorter. Per image, 5.04 s for 4 images matches the batch-2 probe's 2.40 s for 2 images. ResNet-50 3× scored **74.88%** Task 1 against **76.73%** for ResNet-50 1×: the extra epochs overfit the train+val tiles. The published PKINet-v2-S **80.46%** uses this same 36-epoch schedule and rotate, at batch 8 with SyncBN.
+
+Left unchanged from the 1× v2 run, on purpose:
+
+- **ROI loss.** ProbIoU auxiliary weight stays 0.1, the same head as the 1× run and as ResNet-50. The published head is Smooth L1 only.
+- **Warmup.** The ramp still starts at 0 over 500 steps. The official schedule starts at one third.
+- **Precision.** AMP off, plain BN. One GPU makes SyncBN the same as BN. AMP runs out of memory on this L4 at batch 2 (11.6 GB with AMP off): under autocast the oriented ROI Align copies the feature map once per ROI, 2 GiB for each chunk of 32 ROIs.
 
 ### Loss Functions
 
@@ -221,6 +291,8 @@ The method achieves state-of-the-art accuracy while maintaining competitive effi
 ### OrientedDet
 
 `dota_le90_1x.json` trained on DOTA train+val tiles reaches **76.73%** official DOTA v1.0 Task 1 (AP75 50.24, COCO mAP 46.59); leaky eval-val is **77.66% mAP50**. This is the **advertised DOTA slug and the finetune init**. Hub slug: `oriented_rcnn_dota_le90_1x`; eval report: [`docs/eval-reports/oriented_rcnn_dota_le90_1x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_dota_le90_1x/model_analysis.md).
+
+`dota_le90_1x_pkinet_v2_s.json` (run `runs/oriented_rcnn/20261205-050225`, `best_mAP_0.80.pth`) reaches **76.71%** official Task 1 (AP75 51.88, COCO mAP 47.70). In-train leaky val was **79.61%**. No Hub slug.
 
 `dota_le90_3x.json` (36 epochs, LR milestones at 24 and 33, September retrain `20260911-102320` with the diagonal-flip θ fix) reaches **74.88%** official Task 1 (AP75 51.23, COCO mAP 46.91); leaky eval-val is **82.92%**. Hub slug: `oriented_rcnn_dota_le90_3x`; eval report: [`docs/eval-reports/oriented_rcnn_dota_le90_3x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_dota_le90_3x/model_analysis.md).
 

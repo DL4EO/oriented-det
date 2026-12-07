@@ -42,6 +42,7 @@ demo/dota_test/*
 # Weights files
 **/*.pt
 **/*.pth
+**/*.pth.tar
 
 # ONNX export artifacts (keep README; Python runtime copies come from export/)
 artifacts/onnx/**

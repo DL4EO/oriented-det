@@ -377,43 +377,24 @@ def _points_in_boxes_batch(points: Tensor, boxes_vertices: Tensor) -> Tensor:
     P = points.shape[0]
     M = boxes_vertices.shape[0]
     
-    # Expand points: [P, 1, 2] and boxes: [1, M, 4, 2]
+    # Expand points: [P, 1, 2]. One vertex delta is live at a time so four
+    # [P, M, 2] broadcasts are not allocated together.
     points_exp = points.unsqueeze(1)  # [P, 1, 2]
-    
-    # Get all vertices
+
     v0 = boxes_vertices[:, 0, :]  # [M, 2]
-    v1 = boxes_vertices[:, 1, :]  # [M, 2]
-    v2 = boxes_vertices[:, 2, :]  # [M, 2]
-    v3 = boxes_vertices[:, 3, :]  # [M, 2]
-    
-    # Edge vectors [M, 2]
-    e0 = v1 - v0
-    e1 = v2 - v1
-    e2 = v3 - v2
-    e3 = v0 - v3
-    
-    # Expand vertices for broadcasting: [1, M, 2]
-    v0_exp = v0.unsqueeze(0)
-    v1_exp = v1.unsqueeze(0)
-    v2_exp = v2.unsqueeze(0)
-    v3_exp = v3.unsqueeze(0)
-    
-    # Vector from vertex to each point: [P, M, 2]
-    d0 = points_exp - v0_exp
-    d1 = points_exp - v1_exp
-    d2 = points_exp - v2_exp
-    d3 = points_exp - v3_exp
-    
-    # Cross products [P, M]
-    e0_exp = e0.unsqueeze(0)  # [1, M, 2]
-    e1_exp = e1.unsqueeze(0)
-    e2_exp = e2.unsqueeze(0)
-    e3_exp = e3.unsqueeze(0)
-    
-    cross0 = e0_exp[:, :, 0] * d0[:, :, 1] - e0_exp[:, :, 1] * d0[:, :, 0]
-    cross1 = e1_exp[:, :, 0] * d1[:, :, 1] - e1_exp[:, :, 1] * d1[:, :, 0]
-    cross2 = e2_exp[:, :, 0] * d2[:, :, 1] - e2_exp[:, :, 1] * d2[:, :, 0]
-    cross3 = e3_exp[:, :, 0] * d3[:, :, 1] - e3_exp[:, :, 1] * d3[:, :, 0]
+    v1 = boxes_vertices[:, 1, :]
+    v2 = boxes_vertices[:, 2, :]
+    v3 = boxes_vertices[:, 3, :]
+
+    def _cross(vertex: Tensor, nxt: Tensor) -> Tensor:
+        edge = (nxt - vertex).unsqueeze(0)  # [1, M, 2]
+        delta = points_exp - vertex.unsqueeze(0)  # [P, M, 2]
+        return edge[:, :, 0] * delta[:, :, 1] - edge[:, :, 1] * delta[:, :, 0]
+
+    cross0 = _cross(v0, v1)
+    cross1 = _cross(v1, v2)
+    cross2 = _cross(v2, v3)
+    cross3 = _cross(v3, v0)
     
     # Point is inside if all cross products have the same sign
     # This works for both CCW (all >= 0) and CW (all <= 0) winding
@@ -592,12 +573,13 @@ def oriented_box_iou_gpu(
     samples2 = _generate_box_samples(boxes2, num_samples)  # [M, S, 2]
     
     # For each box in boxes1, count how many of its samples are in each box of boxes2.
-    # This is done in chunks to manage memory. _points_in_boxes_batch builds [P, M, 2]
-    # float tensors; with P = chunk_n*S and M = num boxes, we need chunk_n*S*M*2*4 bytes.
-    # Cap so that allocation stays under ~1.5 GB to avoid CUDA OOM when M is large.
-    target_max_bytes = 1.5 * (1024 ** 3)
-    max_elements = int(target_max_bytes / (4 * 2))  # float32, 2 coords per element
-    max_inner_chunk = max(1, max_elements // (S * M))
+    # Chunk so the live set in _points_in_boxes_batch stays under ~1.5 GB:
+    # one [P, M, 2] delta plus four [P, M] crosses, with P = chunk_n * S.
+    # Budgeting only the delta under-counts by about 3x and OOMs a 22 GiB GPU.
+    target_max_bytes = int(1.5 * (1024 ** 3))
+    bytes_per_pair = (2 * 4) + (4 * 4)
+    max_pairs = max(1, target_max_bytes // bytes_per_pair)
+    max_inner_chunk = max(1, max_pairs // (S * M))
     chunk_size = min(1000, max_inner_chunk)
     
     # Track total samples inside for debugging

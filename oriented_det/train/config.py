@@ -429,6 +429,8 @@ class ModelConfig:
     # Backbone
     backbone: str = "resnet50"
     pretrained_backbone: bool = True
+    # Local ImageNet file for backbones that do not download weights (PKINet-S).
+    pretrained_backbone_path: Optional[str] = None
     trainable_layers: int = 5
     frozen_stages: Optional[int] = None
     # FPN
@@ -665,7 +667,8 @@ _MODEL_SAVE_DECODED_AUX = _model_keys(
 MODEL_SAVE_KEYS_BY_TYPE: Dict[str, frozenset[str]] = {
     "rotated_faster_rcnn": _MODEL_SAVE_TWO_STAGE
     | _model_keys("rpn_min_size", "roi_min_pos_iou", "roi_box_reg_main_loss_type"),
-    "oriented_rcnn": _MODEL_SAVE_TWO_STAGE | _model_keys("roi_use_hbb_for_matching"),
+    "oriented_rcnn": _MODEL_SAVE_TWO_STAGE
+    | _model_keys("roi_use_hbb_for_matching", "pretrained_backbone_path"),
     "rotated_retinanet": (
         _MODEL_SAVE_SHARED
         | _MODEL_SAVE_RESNET_FPN

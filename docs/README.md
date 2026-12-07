@@ -40,7 +40,7 @@ https://dl4eo.github.io/oriented-det/
 ## Structure
 
 - **docs/** — Source Markdown (this folder)
-- **roadmap.md** — Public release plan (v0.4.4 YOLO-OBB MS Hub shipped at **79.90%** MS/MS Task 1; v0.4.3 RTMDet MS Hub at **80.13%**; next v0.5–v0.5.2 Swin-T on the shared FPN; v0.6–v0.6.1 RoI Transformer ± Swin; v0.7 ReDet; v1.1 oriented DINO). Recipe work on the six current models remains optional
+- **roadmap.md** — Public release plan (v0.4.5 PKINet-v2-S 1× at **76.71%** Task 1; v0.4.4 YOLO-OBB MS Hub at **79.90%** MS/MS; v0.4.3 RTMDet MS Hub at **80.13%**; next v0.5–v0.5.2 Swin-T on the shared FPN; v0.6–v0.6.1 RoI Transformer ± Swin; v0.7 ReDet; v1.1 oriented DINO). Recipe work on the six current models remains optional
 - **getting-started/installation.md** — Install, CUDA/MPS, and [cloud GPU machine picks](getting-started/installation.md#cloud-gpus) (Scaleway, Google Cloud, Amazon AWS)
 - **user-guide/configuration.md** — Canonical JSON training config reference
 - **eval-reports/** — Published reports per Hub slug (markdown; most DOTA/HRSC slugs also ship `analysis_iou0.50.json`); see [eval-reports/README.md](eval-reports/README.md). Raw `predictions.json` lives in gitignored `predictions/`.

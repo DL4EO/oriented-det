@@ -1085,13 +1085,14 @@ def format_cosine_with_tail_scheduler_description(
 
 
 def _norm_parameter_types() -> Tuple[type, ...]:
-    """BatchNorm and GroupNorm (including SyncBatchNorm)."""
+    """BatchNorm, GroupNorm (including SyncBatchNorm), and LayerNorm."""
     _require_torch()
     types: List[type] = [
         torch.nn.BatchNorm1d,
         torch.nn.BatchNorm2d,
         torch.nn.BatchNorm3d,
         torch.nn.GroupNorm,
+        torch.nn.LayerNorm,
     ]
     sync = getattr(torch.nn, "SyncBatchNorm", None)
     if sync is not None:
@@ -1113,10 +1114,10 @@ def apply_weight_decay_multipliers(
 
     When both multipliers are 1 and ``force_split`` is false, groups are
     returned unchanged. Otherwise each group is split into conv/other weights
-    (``weight_decay``), BatchNorm and GroupNorm parameters
+    (``weight_decay``), BatchNorm, GroupNorm, and LayerNorm parameters
     (``weight_decay * norm_mult``), and other biases
     (``weight_decay * bias_mult``). Each split group is tagged ``name``
-    ``decay``, ``norm``, or ``bias``. BatchNorm biases stay in ``norm``
+    ``decay``, ``norm``, or ``bias``. Norm biases stay in ``norm``
     unless ``norm_bias_in_bias_group`` is true, which is how Ultralytics and
     MMYOLO group them: norm weights in ``norm``, every bias in ``bias``.
     """

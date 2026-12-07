@@ -17,6 +17,7 @@ High-level plan for Oriented-Det after **v0.3** (four ResNet-FPN detectors, DOTA
 | **v0.4.2** | Shipped — **Native YOLO-OBB**; Hub `yolo_obb_dota_le90_12x` **77.80%** official Task 1 (COCO trunk `yolo_obb_coco_300e`) |
 | **v0.4.3** | Shipped — **RTMDet-S MS Hub** `rotated_rtmdet_dota_le90_3x_ms` **80.13%** MS/MS Task 1 (MS/SS **78.92%**); live `odet dota-submit --resize-rates` |
 | **v0.4.4** | Shipped — **YOLO-OBB MS Hub** `yolo_obb_dota_le90_12x_ms` **79.90%** MS/MS Task 1; YOLO-OBB ONNX pre-NMS (`odet export onnx --mode yolo_obb_pre_nms`) |
+| **v0.4.5** | Shipped — **PKINet-S and PKINet-v2-S** on Oriented R-CNN. PKINet-v2-S 1× official Task 1 **76.71%** (AP75 **51.88**). The 3× recipe is included and not trained. |
 | **v0.5** | **Swin-T + FPN** on Oriented R-CNN: DOTA le90 1×, then 3× on Hub |
 | **v0.5.1** | **Swin-T Rotated Faster R-CNN** (ProbIoU), same FPN |
 | **v0.5.2** | **Swin-T Rotated FCOS**, only if 1024-tile latency stays on the accuracy tier |

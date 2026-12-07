@@ -1,0 +1,15 @@
+{
+  "_base_": ["dota_le90_1x.json"],
+  "model": {
+    "backbone": "pkinet_v2_s",
+    "pretrained_backbone": true,
+    "pretrained_backbone_path": "pretrained/pkinet-v2-s_pretrain.pth.tar",
+    "frozen_stages": null
+  },
+  "training": {
+    "optimizer": "adamw",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.05,
+    "adamw_betas": [0.9, 0.999]
+  }
+}

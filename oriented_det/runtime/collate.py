@@ -321,7 +321,7 @@ class _CollateFn:
 
                 if self.enable_random_rotate and not mosaic_applied:
                     rot_w, rot_h_px = pil_image.size
-                    pil_image, all_rboxes = apply_random_train_rotate(
+                    rotated_image, rotated_rboxes = apply_random_train_rotate(
                         pil_image,
                         all_rboxes,
                         image_width=float(rot_w),
@@ -331,6 +331,26 @@ class _CollateFn:
                         labels=list(labels) + list(labels_ignore),
                         rect_label_ids=self._rect_label_ids or None,
                     )
+                    # The same image object comes back when no rotate was drawn.
+                    if rotated_image is not pil_image:
+                        # MMRotate PolyRandomRotate.filter_border: drop boxes whose
+                        # center left the canvas.
+                        keep = [
+                            0.0 < rb.cx < rot_w and 0.0 < rb.cy < rot_h_px
+                            for rb in rotated_rboxes
+                        ]
+                        # Keep the un-rotated tile when no real box would remain.
+                        if n_real == 0 or any(keep[:n_real]):
+                            pil_image = rotated_image
+                            all_rboxes = [rb for rb, k in zip(rotated_rboxes, keep) if k]
+                            labels = [lb for lb, k in zip(labels, keep[:n_real]) if k]
+                            labels_ignore = [
+                                lb
+                                for lb, k in zip(labels_ignore, keep[n_real : n_real + n_ign])
+                                if k
+                            ]
+                            n_real = len(labels)
+                            n_ign = len(labels_ignore)
 
                 rboxes = all_rboxes[:n_real]
                 rboxes_ignore = all_rboxes[n_real : n_real + n_ign]

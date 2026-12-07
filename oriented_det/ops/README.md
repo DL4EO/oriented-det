@@ -163,6 +163,9 @@ fraction \|err\| > 10% **3.2%** vs **87%**.
   or future exact differentiable IoU).
 - **One S per kernel call:** A single large GT in a chunk raises S for all pairs in
   that `oriented_box_iou_gpu` invocation (conservative, simpler GPU code).
+- **Chunk memory:** Containment tests one edge at a time and splits the box1
+  axis so the live delta plus four cross products stay under about 1.5 GB.
+  Counting only the delta OOMs a 22 GiB GPU during ROI matching.
 
 The first release intentionally avoids MMCV/MMDet/MMRotate runtime dependencies
 and does not add custom CUDA kernels. If profiling shows a large enough win later,

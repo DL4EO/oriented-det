@@ -34,6 +34,8 @@ DOTA **MS** means resize rates **0.5 / 1.0 / 1.5** before 1024 tiles (overlap **
 
 In-train val stays **SS** tiles for both recipes (leaky). MMRotate RTMDet-s MS+RR zoo **79.98%** is an **MS/MS**-class number. Reports: [SS](../../docs/eval-reports/rotated_rtmdet_dota_le90_3x/model_analysis.md) · [MS](../../docs/eval-reports/rotated_rtmdet_dota_le90_3x_ms/model_analysis.md). Runs: SS `20261002-102116`, MS `20261123-224134`.
 
+**MS/MS** is a DOTA leaderboard experiment. Resizing the test image at 0.5 / 1.0 / 1.5 and merging is what lifts Task 1 from the SS Hub **77.60%** to the advertised **80.13%**, and what the rank is based on. The same weights at one scale (**MS/SS 78.92%**) are a smaller step over SS. That three-rate test is not the setup you have for a finetune, or for imagery at one ground sample distance (commercial scenes). Those jobs stay on a fixed canvas. Quote **80.13%** as the DOTA MS/MS rank.
+
 ### Multiscale train tiles
 
 MMRotate-style MS: patch **1024**, overlap **500**, resize rates **0.5 / 1.0 / 1.5**. Merge DOTA **train+val** into one flat root per rate; keep SS val for eval.
