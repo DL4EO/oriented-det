@@ -207,7 +207,7 @@ def test_retinanet_dota_recipes_obb_default_hbb_extension():
 
 
 def test_retinanet_dota_recipes_split_val_and_test_score_floors():
-    """Val monitor and eval-val are 0.3; test_map / eval-test stay 0.05."""
+    """Val monitor stays 0.3; eval-val and test_map / eval-test are 0.05."""
     from pathlib import Path
 
     from oriented_det.train.config import (
@@ -231,8 +231,8 @@ def test_retinanet_dota_recipes_split_val_and_test_score_floors():
         val_sc, val_src = resolve_preds_score_threshold(cfg, data_split="val")
         test_sc, test_src = resolve_preds_score_threshold(cfg, data_split="test")
         assert train_sc == pytest.approx(0.3), name
-        assert val_sc == pytest.approx(0.3), name
-        assert "val_score_threshold" in val_src
+        assert val_sc == pytest.approx(0.05), name
+        assert "0.05" in val_src
         assert test_sc == pytest.approx(0.05), name
         assert "0.05" in test_src or "test_score_threshold" in test_src
 

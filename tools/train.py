@@ -883,15 +883,17 @@ def _detector_checkpoint_to_load(config) -> Optional[Path]:
     return checkpoint_path
 
 
-_PKINET_BACKBONES = frozenset({"pkinet_s", "pkinet_v2_s"})
+_IMAGENET_SKIP_ON_CHECKPOINT = frozenset({"pkinet_s", "pkinet_v2_s", "swin_t"})
 
 
-def _pkinet_load_imagenet(config) -> bool:
-    """False when a full detector checkpoint will replace every PKINet weight.
+def _load_imagenet_on_fresh_start(config) -> bool:
+    """False when a full detector checkpoint will replace every backbone weight.
 
+    PKINet reads a local ImageNet file. Swin-T downloads torchvision weights.
     A missing checkpoint path, or a selective restore, still loads ImageNet.
+    Other backbones keep ``pretrained_backbone`` as written.
     """
-    if getattr(config.model, "backbone", None) not in _PKINET_BACKBONES:
+    if getattr(config.model, "backbone", None) not in _IMAGENET_SKIP_ON_CHECKPOINT:
         return bool(config.model.pretrained_backbone)
     if not bool(config.model.pretrained_backbone):
         return False
@@ -1011,11 +1013,7 @@ def create_model_from_config(
         model = OrientedRCNN(
             num_classes=num_classes,
             backbone_name=config.model.backbone,
-            pretrained_backbone=(
-                _pkinet_load_imagenet(config)
-                if config.model.backbone in _PKINET_BACKBONES
-                else config.model.pretrained_backbone
-            ),
+            pretrained_backbone=_load_imagenet_on_fresh_start(config),
             pretrained_backbone_path=getattr(config.model, "pretrained_backbone_path", None),
             frozen_stages=frozen_stages,
             trainable_layers=trainable_layers,

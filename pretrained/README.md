@@ -64,7 +64,7 @@ Environment overrides: see [oriented_det/pretrained/README.md](../oriented_det/p
 
 **mAP** below is **official DOTA v1.0 Task 1** when the slug has `eval_task1_map50`. Training-time periodic mAP uses non-empty val tiles only and may be higher.
 
-**Deploy `production.score_threshold`** on DOTA recipes is the eval-val global F1 threshold minus **0.05** (Oriented R-CNN **0.55**, Faster R-CNN **0.6**, RetinaNet OBB **0.25** / HBB **0.35**, FCOS **0.2**, RTMDet **0.45**, YOLO-OBB **0.45**). 3× inherits the 1× floor. `make eval-val` uses `evaluation.val_score_threshold`. `make eval-test` and `test_map` use `evaluation.test_score_threshold` (null → **0.05**). Published `eval_map50` numbers were scored at **0.05** (YOLO-OBB DOTA leaky eval-val **80.13%**; in-train at score ≥ 0.3 was 84.42%). Oriented R-CNN 3× Hub advertises Task 1 **74.88%** (leaky eval-val 82.92%); RetinaNet 3× OBB Hub advertises Task 1 **73.89%** (leaky eval-val 78.56%); FCOS 3× Hub advertises Task 1 **72.91%** (leaky eval-val 82.32%); YOLO-OBB 12× Hub advertises Task 1 **77.80%**; YOLO-OBB 12× MS advertises **79.90%** MS/MS (leaky eval-val **80.65%** at score ≥ 0.3; deploy floor **0.2**). **Finetune from 1×**, not 3× — see [oriented_rcnn/README.md — 1x vs 3x](../configs/oriented_rcnn/README.md#1x-vs-3x).
+**Deploy `production.score_threshold`** on DOTA recipes is the eval-val global F1 threshold minus **0.05** (Oriented R-CNN **0.55**, Faster R-CNN **0.6**, RetinaNet OBB **0.25** / HBB **0.35**, FCOS **0.2**, RTMDet **0.45**, YOLO-OBB **0.45**). 3× inherits the 1× floor. `make eval-val` uses **0.05** for every model. `make eval-test` and `test_map` use `evaluation.test_score_threshold` (null → **0.05**). Published `eval_map50` numbers were scored at **0.05** (YOLO-OBB DOTA leaky eval-val **80.13%**; in-train at score ≥ 0.3 was 84.42%). Oriented R-CNN 3× Hub advertises Task 1 **74.88%** (leaky eval-val 82.92%); RetinaNet 3× OBB Hub advertises Task 1 **73.89%** (leaky eval-val 78.56%); FCOS 3× Hub advertises Task 1 **72.91%** (leaky eval-val 82.32%); YOLO-OBB 12× Hub advertises Task 1 **77.80%**; YOLO-OBB 12× MS advertises **79.90%** MS/MS (leaky eval-val **80.65%** at score ≥ 0.3; deploy floor **0.2**). **Finetune from 1×**, not 3× — see [oriented_rcnn/README.md — 1x vs 3x](../configs/oriented_rcnn/README.md#1x-vs-3x).
 
 ### Oriented R-CNN R50-FPN
 
@@ -74,6 +74,14 @@ Environment overrides: see [oriented_det/pretrained/README.md](../oriented_det/p
 | `oriented_rcnn_dota_le90_3x` | 3× (36 ep) | **74.88%** official Task 1 | [`dota_le90_3x.json`](../configs/oriented_rcnn/dota_le90_3x.json) | [`oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.json`](./oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.json) | [`oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.log`](./oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.log) |
 
 **Finetune from 1×, not 3×.** Official Task 1 AP50 drops (76.73 → 74.88); 3× leaky eval-val (82.92%) is train+val tile memorization (eval-val − Task 1 is 8.0 vs 0.93 on 1×). AP75 is the 3× gain (51.23 vs 50.24) if the target needs tight boxes. See [oriented_rcnn/README.md](../configs/oriented_rcnn/README.md#1x-vs-3x).
+
+### Oriented R-CNN Swin-T FPN
+
+| Slug | Recipe | mAP50 | Config | Final config | Final log |
+|------|--------|-------|--------|--------------|-----------|
+| `oriented_rcnn_swin_t_dota_le90_1x` | 1× (12 ep) | **77.53%** official Task 1 | [`dota_le90_1x_swin_t.json`](../configs/oriented_rcnn/dota_le90_1x_swin_t.json) | [`oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.json`](./oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.json) | [`oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.log`](./oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.log) |
+
+AP75 **50.67**, COCO mAP **47.25**. Ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky `make eval-val` is **81.66%** at score ≥ 0.05 on all 7,669 val tiles. Deploy `production.score_threshold` is **0.55** (this sweep’s best F1 threshold 0.60 − 0.05). The 3× recipe is in the tree and has not been trained. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
 
 ### Rotated Faster R-CNN R50-FPN
 
@@ -136,7 +144,7 @@ Trunk for `yolo_obb_dota_le90_12x` and `yolo_obb_dota_le90_12x_ms`. Not a DOTA T
 
 **mAP** below is **`make eval-val`** mAP50 on that held-out test (rotated IoU ≥ 0.50, `evaluation.final_nms_iou_threshold` **0.1**; recipes and Hub sidecars also set production NMS **0.1**).
 
-**Deploy `production.score_threshold`** on these three HRSC recipes is the eval-val global F1 threshold minus **0.05** (Oriented R-CNN / Faster R-CNN **0.85**, FCOS **0.2**). 3× inherits the 1× floor. `make eval-val` uses `evaluation.val_score_threshold`. `make eval-test` and `test_map` use `evaluation.test_score_threshold` (null → **0.05**). Published `eval_map50` numbers were scored at **0.05**.
+**Deploy `production.score_threshold`** on these three HRSC recipes is the eval-val global F1 threshold minus **0.05** (Oriented R-CNN / Faster R-CNN **0.85**, FCOS **0.2**). 3× inherits the 1× floor. `make eval-val` uses **0.05** for every model. `make eval-test` and `test_map` use `evaluation.test_score_threshold` (null → **0.05**). Published `eval_map50` numbers were scored at **0.05**.
 
 ### Oriented R-CNN R50-FPN
 

@@ -226,7 +226,7 @@
       },
       "additionalProperties": false,
       "properties": {
-        "backbone": { "type": "string", "default": "resnet50", "enum": ["resnet18", "resnet34", "resnet50", "resnet101", "pkinet_s", "pkinet_v2_s"], "description": "Backbone architecture." },
+        "backbone": { "type": "string", "default": "resnet50", "enum": ["resnet18", "resnet34", "resnet50", "resnet101", "pkinet_s", "pkinet_v2_s", "swin_t"], "description": "Backbone architecture. swin_t downloads torchvision ImageNet-1K weights and does not use pretrained_backbone_path." },
         "pretrained_backbone": { "type": "boolean", "default": true, "description": "Load ImageNet pretrained weights for backbone." },
         "pretrained_backbone_path": { "type": ["string", "null"], "default": null, "description": "Local ImageNet checkpoint for backbones that do not download weights (pkinet_s, pkinet_v2_s). Required on a fresh start when pretrained_backbone is true." },
         "trainable_layers": { "type": "integer", "default": 5, "description": "Number of backbone layers to train. 5 = all layers." },
@@ -395,7 +395,7 @@
       },
       "additionalProperties": false,
       "properties": {
-        "val_score_threshold": { "type": "number", "default": 0.3, "description": "Score floor for in-train val mAP, best_mAP, val_map_at_end, and make eval-val. Legacy aliases evaluation.score_threshold and evaluation.train_val_score_threshold are remapped on load." },
+        "val_score_threshold": { "type": "number", "default": 0.3, "description": "Score floor for in-train val mAP, best_mAP, and val_map_at_end. make eval-val uses 0.05 for every model and does not read this field. Legacy aliases evaluation.score_threshold and evaluation.train_val_score_threshold are remapped on load." },
         "val_per_class_score_threshold": {
           "type": ["object", "null"],
           "additionalProperties": { "type": "number" },
@@ -406,7 +406,7 @@
         "val_extended_gt_metrics": { "type": "boolean", "default": false, "description": "If true, compute GT–IoU histogram diagnostics on the val mAP schedule. Legacy alias evaluation.extended_gt_metrics." },
         "val_map_at_end": { "type": "boolean", "default": false, "description": "If true, after training reload the best checkpoint and score val once more at val_score_threshold. Prefer test_map. Legacy alias evaluation.compute_map_final." },
         "test_map": { "type": "boolean", "default": false, "description": "If true, after training score the configured test split once on the best checkpoint at test_score_threshold (null → 0.05). Does not choose the checkpoint. Requires a test split. DOTA test tiles are the leaky val tiles. Legacy aliases evaluation.compute_map_test and evaluation.compute_test_map." },
-        "test_score_threshold": { "type": ["number", "null"], "default": null, "description": "Score floor for test_map, make eval-test, and dota-submit. Null → 0.05. make eval-val uses val_score_threshold. Legacy alias evaluation.preds_score_threshold." },
+        "test_score_threshold": { "type": ["number", "null"], "default": null, "description": "Score floor for test_map, make eval-test, and dota-submit. Null → 0.05. make eval-val is also 0.05 for every model. Legacy alias evaluation.preds_score_threshold." },
         "test_exact_rotated_iou": { "type": ["boolean", "null"], "default": null, "description": "IoU backend for test_map. Null uses val_exact_rotated_iou. Legacy alias evaluation.use_exact_rotated_iou_for_final_map." },
         "iou_threshold": { "type": "number", "default": 0.5, "description": "IoU threshold for single-threshold mAP matching, and for GT-cover / accuracy when map_iou_thresholds is set. Not detection NMS." },
         "map_iou_thresholds": { "type": ["array", "null"], "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "default": null, "description": "When set, mAP is the mean of area-under-PR over these rotated-IoU thresholds (IoU matrix computed once). Null keeps 11-point AP at iou_threshold. OSSDD recipes set 0.10, 0.15, ..., 0.95. best_metric mAP uses this average. iou_threshold still drives GT-cover and the precision-recall operating point." },

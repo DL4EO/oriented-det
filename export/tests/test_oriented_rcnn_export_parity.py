@@ -232,6 +232,57 @@ def test_oriented_rcnn_pre_nms_onnx_ort_random_input(tiny_oriented_rcnn: Oriente
         _run(arr.transpose(2, 0, 1)[None])
 
 
+def test_swin_t_pre_nms_onnx_matches_pytorch() -> None:
+    """Swin-T window attention must export, and ORT must match the PyTorch wrapper."""
+    pytest.importorskip("onnx")
+    pytest.importorskip("onnxscript")
+    pytest.importorskip("onnxruntime")
+    import io
+
+    import onnxruntime as ort
+
+    model = OrientedRCNN(
+        num_classes=3,
+        backbone_name="swin_t",
+        pretrained_backbone=False,
+        frozen_stages=None,
+        trainable_layers=5,
+        rpn_post_nms_top_n=32,
+        rpn_pre_nms_top_n=32,
+        inference_pre_nms_score_threshold=0.01,
+        final_nms_iou_threshold=0.3,
+        nms_class_agnostic=True,
+        final_nms_use_cpu=True,
+        max_detections_per_image=32,
+        roi_inference_top_class_only=True,
+    )
+    model.eval()
+    h, w = 128, 128
+    wrap = OrientedRCNNPreNmsExportWrapper(model, height=h, width=w, max_candidates=32)
+    torch.manual_seed(0)
+    x = torch.rand(1, 3, h, w, dtype=torch.float32)
+    with torch.no_grad():
+        boxes, scores, labels, count = wrap(x)
+    buf = io.BytesIO()
+    torch.onnx.export(
+        wrap,
+        x,
+        buf,
+        input_names=["images"],
+        output_names=["pre_nms_boxes", "pre_nms_scores", "pre_nms_labels", "pre_nms_count"],
+        opset_version=17,
+        do_constant_folding=True,
+        dynamo=False,
+    )
+    sess = ort.InferenceSession(buf.getvalue(), providers=["CPUExecutionProvider"])
+    ort_boxes, ort_scores, ort_labels, ort_count = sess.run(None, {"images": x.numpy()})
+    assert int(ort_count.reshape(-1)[0]) == int(count.item())
+    n = int(count.item())
+    assert np.allclose(ort_boxes[:n], boxes.numpy()[:n], atol=1e-4, rtol=1e-4)
+    assert np.allclose(ort_scores[:n], scores.numpy()[:n], atol=1e-4, rtol=1e-4)
+    assert np.array_equal(ort_labels[:n], labels.numpy()[:n])
+
+
 def test_pad_obb_proposals_onnx_ort_variable_counts() -> None:
     """Proposal pad must ORT-run for every input length ≤ k (not only trace length)."""
     pytest.importorskip("onnx")

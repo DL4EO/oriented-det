@@ -126,7 +126,7 @@ Class-tile oversampling is off unless `class_tile_oversample_classes` is a non-e
 
 ### `model` (by detector)
 
-**Shared:** `backbone`, `pretrained_backbone`, `pretrained_backbone_path` (local ImageNet file for `pkinet_s` and `pkinet_v2_s`), `frozen_stages` / `trainable_layers`, `fpn_*`, `anchor_scales`, `anchor_ratios`, `target_means` / `target_stds`, `inference_pre_nms_score_threshold`, `final_nms_*`, `max_detections_per_image`, `use_hbb_for_matching`.
+**Shared:** `backbone`, `pretrained_backbone`, `pretrained_backbone_path` (local ImageNet file for `pkinet_s` and `pkinet_v2_s`; `swin_t` downloads torchvision ImageNet-1K and leaves the path unset), `frozen_stages` / `trainable_layers`, `fpn_*`, `anchor_scales`, `anchor_ratios`, `target_means` / `target_stds`, `inference_pre_nms_score_threshold`, `final_nms_*`, `max_detections_per_image`, `use_hbb_for_matching`.
 
 | Key | Oriented R-CNN | Rotated Faster R-CNN | RetinaNet |
 |-----|----------------|----------------------|-----------|
@@ -172,7 +172,8 @@ For **ProbIoU (or rIoU/KFIoU) as primary** ROI loss on Rotated Faster R-CNN, set
 
 | Context | Score threshold | IoU for mAP | Final detection NMS |
 |---------|-----------------|-------------|---------------------|
-| Periodic val, `val_map_at_end`, `make eval-val` | `evaluation.val_score_threshold` (`production` does **not** override) | `evaluation.iou_threshold`, or the mean over `evaluation.map_iou_thresholds` when that list is set | **`model.final_nms_iou_threshold`** during training (recipes: **0.1**). `make eval-val` uses **`evaluation.final_nms_iou_threshold`** when set |
+| Periodic val, `val_map_at_end` | `evaluation.val_score_threshold` (`production` does **not** override) | `evaluation.iou_threshold`, or the mean over `evaluation.map_iou_thresholds` when that list is set | **`model.final_nms_iou_threshold`** during training (recipes: **0.1**) |
+| `make eval-val` | **0.05** for every model | Same IoU list | **`evaluation.final_nms_iou_threshold`** when set |
 | `test_map`, `make eval-test`, `dota-submit` | **`evaluation.test_score_threshold`** when set, else **0.05** | Same IoU list. `test_exact_rotated_iou` when set, else the val backend | Training `test_map` uses **`model.final_nms_iou_threshold`**. Offline preds use **`evaluation.final_nms_iou_threshold`** when set |
 | Deploy / `image_demo` | `production.score_threshold` else `evaluation.val_score_threshold` | n/a | **`production.final_nms_iou_threshold`** (recipes: **0.1**) via `apply_inference_config_to_model` |
 
@@ -180,7 +181,7 @@ For **ProbIoU (or rIoU/KFIoU) as primary** ROI loss on Rotated Faster R-CNN, set
 
 | Field | Who uses it | Typical value | Purpose |
 |-------|-------------|---------------|---------|
-| `evaluation.val_score_threshold` | Periodic val, `best_mAP`, `val_map_at_end`, `make eval-val` | Often **0.3** | Fast monitor and checkpoint picking. Raise it to make periodic val faster. Legacy aliases: `score_threshold`, `train_val_score_threshold`. |
+| `evaluation.val_score_threshold` | Periodic val, `best_mAP`, `val_map_at_end` | Often **0.3** | Fast monitor and checkpoint picking. Raise it to make periodic val faster. `make eval-val` does not use it. Legacy aliases: `score_threshold`, `train_val_score_threshold`. |
 | `evaluation.test_score_threshold` | `test_map`, `make eval-test`, `dota-submit` | Usually **null → 0.05** | Published floor. The val floor cannot raise this number. Legacy alias: `preds_score_threshold`. |
 
 CLI `--score-threshold` overrides the split being scored. Deploy still uses `production.score_threshold`. `dota-submit` scores unlabeled official test images (`--test-dir`), not `dataset.test_tiles_dir` (DOTA points that at the leaky val tiles).

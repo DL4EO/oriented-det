@@ -1116,10 +1116,12 @@ def apply_weight_decay_multipliers(
     returned unchanged. Otherwise each group is split into conv/other weights
     (``weight_decay``), BatchNorm, GroupNorm, and LayerNorm parameters
     (``weight_decay * norm_mult``), and other biases
-    (``weight_decay * bias_mult``). Each split group is tagged ``name``
-    ``decay``, ``norm``, or ``bias``. Norm biases stay in ``norm``
-    unless ``norm_bias_in_bias_group`` is true, which is how Ultralytics and
-    MMYOLO group them: norm weights in ``norm``, every bias in ``bias``.
+    (``weight_decay * bias_mult``). A ``relative_position_bias_table`` joins
+    the norm bucket (Swin; MMRotate zeros its decay). Each split group is
+    tagged ``name`` ``decay``, ``norm``, or ``bias``. Norm biases stay in
+    ``norm`` unless ``norm_bias_in_bias_group`` is true, which is how
+    Ultralytics and MMYOLO group them: norm weights in ``norm``, every bias
+    in ``bias``.
     """
     if not force_split and float(norm_mult) == 1.0 and float(bias_mult) == 1.0:
         return [dict(group) for group in param_groups]
@@ -1136,6 +1138,9 @@ def apply_weight_decay_multipliers(
                 if norm_bias_in_bias_group and id(param) in bias_ids:
                     continue
                 norm_ids.add(id(param))
+    for name, param in model.named_parameters():
+        if name.endswith("relative_position_bias_table"):
+            norm_ids.add(id(param))
     out: List[Dict[str, Any]] = []
     decay_value = float(weight_decay)
     buckets_wd = (

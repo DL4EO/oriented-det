@@ -2,7 +2,18 @@
 
 All notable changes to OrientedDet will be documented in this file.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-09
+
+Swin-T Oriented R-CNN. Hub `oriented_rcnn_swin_t_dota_le90_1x` official Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky eval-val is **81.66%** at score ≥ 0.05. The 3× recipe is in the tree and has not been trained.
+
+### Added
+
+- **Swin-T + FPN** on Oriented R-CNN. ImageNet weights are torchvision `Swin_T_Weights.IMAGENET1K_V1`. Each stage output has its own LayerNorm. `relative_position_bias_table` joins the zero-decay group. Recipes: [`dota_le90_1x_swin_t.json`](../configs/oriented_rcnn/dota_le90_1x_swin_t.json) (the **77.53%** run) and [`dota_le90_3x_swin_t.json`](../configs/oriented_rcnn/dota_le90_3x_swin_t.json) (36 epochs, not trained). A full detector checkpoint skips the ImageNet download. Report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/`](eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
+
+### Changed
+
+- **`make eval-val`** scores every model at **0.05**. `evaluation.val_score_threshold` stays the in-train monitor (often 0.3) and no longer changes the published val sweep.
+- **Roadmap** — **v0.5.0** ships the Swin-T 1× Hub. The 3× stays untrained. v0.5.1 and v0.5.2 are unchanged.
 
 ## [0.4.5] - 2026-12-07
 

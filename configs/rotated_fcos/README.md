@@ -69,4 +69,4 @@ odet train --config configs/rotated_fcos/ossdd_le90_vh_3x.json
 make wizard CONFIG=configs/rotated_fcos/dota_le90_1x.json
 ```
 
-`make eval-val` uses **`evaluation.val_score_threshold`** (0.3). `make eval-test` / `test_map` use **`evaluation.test_score_threshold`** or **0.05**. Deploy / `image_demo` still use `production.score_threshold`.
+`make eval-val` uses **0.05** for every model. Periodic val stays at **`evaluation.val_score_threshold`** (0.3). `make eval-test` / `test_map` use **`evaluation.test_score_threshold`** or **0.05**. Deploy / `image_demo` still use `production.score_threshold`.

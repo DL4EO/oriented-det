@@ -15,7 +15,7 @@
 - **Geometry** — Rotated boxes (rbox), quadrilaterals (qbox), polygon conversions, angle conventions (le90), transforms, and visualization helpers
 - **IoU & NMS** — Rotated IoU and oriented NMS (CPU; optional GPU kernels when available)
 - **Datasets** — DOTA, HRSC2016, FAIR1M, SSDD, and HRSID loaders; tiling; oriented mAP
-- **Models** — Oriented R-CNN, Rotated Faster R-CNN, RetinaNet, FCOS, RTMDet, and YOLO-OBB with ResNet-FPN / CSPNeXt / C2f / PKINet backbones
+- **Models** — Oriented R-CNN, Rotated Faster R-CNN, RetinaNet, FCOS, RTMDet, and YOLO-OBB with ResNet-FPN / Swin-T / CSPNeXt / C2f / PKINet backbones
 - **Training** — JSON configs and the **`odet`** CLI (AMP, checkpointing, TensorBoard)
 - **Export & Hub** — ONNX export (`odet export`); pretrained weights via Hugging Face Hub
 

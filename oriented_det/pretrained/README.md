@@ -11,6 +11,7 @@ Manifest-driven downloads from [Hugging Face Hub](https://huggingface.co/docs/hu
 Use manifest **slugs** (not mAP numbers) with `hf://` and the CLI:
 
 - `oriented_rcnn_dota_le90_1x`
+- `oriented_rcnn_swin_t_dota_le90_1x`
 - `oriented_rcnn_dota_le90_3x`
 - `oriented_rcnn_hrsc2016_le90_3x`
 - `rotated_faster_rcnn_dota_le90_1x`
@@ -54,7 +55,7 @@ Simple inference (`odet image-demo`, `odet preds`, deploy paths through `oriente
 
 1. `python tools/publish_checkpoint.py <run_ckpt> pretrained/<basename_without_hash>`
 2. Copy `<experiment>/config.json` and `train.log` to `pretrained/<weight-stem>.json` and `.log`
-3. Update `manifest.json` (`filename`, `sha256`, `source_recipe`, `eval_map50`, `eval_task1_map50` when DOTA Task 1 exists, …). **`eval_map50`** is `make eval-val` mAP50 (`odet preds` on the recipe val split): **leaky val tiles for DOTA**, **held-out ImageSets test for HRSC**. It is not `val_map_at_end` from training and not official Task 1 — see [pretrained/README.md](../../pretrained/README.md).
+3. Update `manifest.json` (`filename`, `sha256`, `source_recipe`, `eval_map50`, `eval_task1_map50` when DOTA Task 1 exists, …). **`eval_map50`** is `make eval-val` mAP50 (`odet preds` on the recipe val split): **leaky val tiles for DOTA**, **held-out ImageSets test for HRSC**. It is not official Task 1. `rotated_rtmdet_dota_le90_3x_ms` stores the in-train score ≥ 0.3 number there, and the zoo table says so. `oriented_rcnn_swin_t_dota_le90_1x` is `make eval-val` at score ≥ 0.05. See [pretrained/README.md](../../pretrained/README.md).
 4. Upload: `make upload-pretrained` (`.pth` plus sidecar `.json` / `.log` when present)
 
 See also [pretrained/README.md](../../pretrained/README.md) at the repository root.

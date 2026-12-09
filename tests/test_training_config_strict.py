@@ -169,7 +169,7 @@ def test_apply_inference_config_to_model_sets_existing_attrs():
     assert m.final_nms_iou_threshold == 0.35
 
 
-def test_resolve_score_val_uses_val_floor_test_uses_published_floor(tmp_path: Path):
+def test_resolve_score_eval_val_is_shared_floor_train_monitor_stays_separate(tmp_path: Path):
     p = tmp_path / "preds_score.json"
     p.write_text(
         json.dumps(
@@ -184,8 +184,8 @@ def test_resolve_score_val_uses_val_floor_test_uses_published_floor(tmp_path: Pa
     )
     cfg = TrainingExperimentConfig.load(p)
     val_sc, val_src = resolve_preds_score_threshold(cfg, data_split="val")
-    assert val_sc == pytest.approx(0.3)
-    assert "val_score_threshold" in val_src
+    assert val_sc == pytest.approx(0.05)
+    assert "0.05" in val_src
     test_sc, test_src = resolve_preds_score_threshold(cfg, data_split="test")
     assert test_sc == pytest.approx(0.05)
     assert "0.05" in test_src

@@ -429,7 +429,8 @@ class ModelConfig:
     # Backbone
     backbone: str = "resnet50"
     pretrained_backbone: bool = True
-    # Local ImageNet file for backbones that do not download weights (PKINet-S).
+    # Local ImageNet file for backbones that do not download weights (PKINet-S, PKINet-v2-S).
+    # swin_t downloads torchvision weights and leaves this unset.
     pretrained_backbone_path: Optional[str] = None
     trainable_layers: int = 5
     frozen_stages: Optional[int] = None
@@ -841,11 +842,12 @@ class TrainingConfig:
 class EvaluationConfig:
     """Evaluation configuration.
 
-    ``val_*`` is the in-train monitor and ``make eval-val`` (higher score floor, checkpoint
-    selection). ``test_*`` is the once-at-the-end pass and ``make eval-test`` (published floor).
+    ``val_*`` is the in-train monitor (higher score floor, checkpoint selection).
+    ``make eval-val`` uses the shared 0.05 floor, not ``val_score_threshold``.
+    ``test_*`` is the once-at-the-end pass and ``make eval-test`` (published floor).
     DOTA points ``dataset.test_tiles_dir`` at the leaky val tiles so ``test_map`` is that sweep.
     """
-    # In-train val / best_mAP / make eval-val confidence floor (not deploy).
+    # In-train val / best_mAP confidence floor (not deploy, not make eval-val).
     val_score_threshold: float = 0.3
     # Optional class_name -> min score for the val pass; classes not listed use val_score_threshold.
     val_per_class_score_threshold: Optional[Dict[str, float]] = None
@@ -862,7 +864,7 @@ class EvaluationConfig:
     # Does not choose the checkpoint. Requires a test split. DOTA's test tiles are the val tiles.
     test_map: bool = False
     # Score floor for test_map / make eval-test / dota-submit. Null → 0.05.
-    # make eval-val uses val_score_threshold instead.
+    # make eval-val is also 0.05 for every model (see resolve_preds_score_threshold).
     test_score_threshold: Optional[float] = None
     # IoU backend for test_map. Null uses val_exact_rotated_iou.
     test_exact_rotated_iou: Optional[bool] = None
@@ -968,8 +970,9 @@ def resolve_preds_score_threshold(
 ) -> Tuple[float, str]:
     """Score floor for ``odet preds`` on one split.
 
-    ``val`` (and ``train``) use ``evaluation.val_score_threshold``.
-    ``test`` uses ``evaluation.test_score_threshold`` when set, else ``0.05``.
+    ``val`` and ``train`` use **0.05** for every model. ``evaluation.val_score_threshold``
+    is only the in-train monitor. ``test`` uses ``evaluation.test_score_threshold``
+    when set, else **0.05**.
 
     CLI ``--score-threshold`` wins for either split. Ignores
     ``production.score_threshold``. Deploy / ``image_demo`` keep
@@ -986,9 +989,7 @@ def resolve_preds_score_threshold(
                 "evaluation.test_score_threshold",
             )
         return 0.05, "default 0.05 (test)"
-    if ev is None:
-        return 0.3, "default 0.3 (val)"
-    return float(ev.val_score_threshold), "evaluation.val_score_threshold"
+    return 0.05, "default 0.05 (eval-val)"
 
 
 def resolve_preds_final_nms_iou_threshold(
@@ -1037,7 +1038,10 @@ def resolve_preds_final_nms_iou_threshold(
 def effective_eval_metric_thresholds(
     config: "TrainingExperimentConfig",
 ) -> Tuple[float, Optional[Dict[str, float]], float]:
-    """Score / per-class / IoU thresholds for the **val** monitor and ``make eval-val``.
+    """Score / per-class / IoU thresholds for the **val** monitor.
+
+    ``make eval-val`` does not use this score. It uses
+    :func:`resolve_preds_score_threshold` (0.05 on val).
 
     Uses ``evaluation.val_*`` only. ``production.score_threshold`` is deploy /
     ``image_demo`` (see :func:`resolve_inference_score_threshold`); it must not
@@ -1693,7 +1697,7 @@ class TrainingExperimentConfig:
         _test_sc, _test_sc_src = resolve_preds_score_threshold(self, data_split="test")
         print(f"  score_threshold: {inf.score_threshold!r} → deploy {_deploy_sc}")
         print(
-            f"  val mAP / eval-val score → {_val_sc} via {_val_sc_src}"
+            f"  eval-val score → {_val_sc} via {_val_sc_src}"
         )
         print(f"  test mAP / eval-test score → {_test_sc} via {_test_sc_src}")
         print(f"  per_class_score_threshold: {inf.per_class_score_threshold!r}")

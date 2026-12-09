@@ -4,7 +4,7 @@
 - [test_sliding_window.py](test_sliding_window.py): ONNX sliding-window grid, box mapping, and when `detect_image` tiles.
 - [test_export_wrappers.py](test_export_wrappers.py): PyTorch-only shape tests for `export/wrappers.py`.
 - [test_faster_rcnn_export_parity.py](test_faster_rcnn_export_parity.py): Pre-NMS export vs full `faster_rcnn_inference`.
-- [test_oriented_rcnn_export_parity.py](test_oriented_rcnn_export_parity.py): Pre-NMS export vs `OrientedRCNN` eval.
+- [test_oriented_rcnn_export_parity.py](test_oriented_rcnn_export_parity.py): Pre-NMS export vs `OrientedRCNN` eval, including a Swin-T ONNX Runtime check.
 - [test_rotated_fcos_export_parity.py](test_rotated_fcos_export_parity.py): Pre-NMS export vs `RotatedFCOS` eval; optional ONNX/ORT.
 - [test_rotated_rtmdet_export_parity.py](test_rotated_rtmdet_export_parity.py): Pre-NMS export vs `RotatedRTMDet` eval; optional ONNX/ORT.
 - [test_yolo_obb_export_parity.py](test_yolo_obb_export_parity.py): Pre-NMS export vs `YoloOBB` eval; optional ONNX/ORT.

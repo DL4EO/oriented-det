@@ -52,8 +52,8 @@ Create tokens at **Account settings → API tokens** on each index (scope: entir
 ### Production release from GitHub
 
 ```bash
-git tag -a v0.4.5 -m "Release 0.4.5"
-git push origin v0.4.5
+git tag -a v0.5.0 -m "Release 0.5.0"
+git push origin v0.5.0
 ```
 
 The tag push starts `publish.yml` and uploads to PyPI. Use the current version from `pyproject.toml` (see [docs/contributing.md](../../docs/contributing.md#releasing--publishing-to-pypi)).

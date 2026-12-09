@@ -373,7 +373,7 @@ Sweep controls:
 - `--pr-threshold-step` (default `0.05`)
 - `--pr-iou-threshold` (default: uses `--iou-threshold`; lets PR/F1 matching IoU differ from mAP IoU)
 
-**Per-class score thresholds:** For `save_predictions.py`, merged **`evaluation.*`** + **`production.*`** per-class floors come from **`merge_per_class_score_thresholds`**. Global score for preds uses **`resolve_preds_score_threshold`**: val reads `evaluation.val_score_threshold`, test reads `evaluation.test_score_threshold` (null → 0.05). Production is deploy only. `predictions.json` metadata records the applied `score_threshold` and `per_class_score_threshold`.
+**Per-class score thresholds:** For `save_predictions.py`, merged **`evaluation.*`** + **`production.*`** per-class floors come from **`merge_per_class_score_thresholds`**. Global score for preds uses **`resolve_preds_score_threshold`**: val is **0.05** for every model, test reads `evaluation.test_score_threshold` (null → 0.05). Production is deploy only. `predictions.json` metadata records the applied `score_threshold` and `per_class_score_threshold`.
 
 **`production.output_classes`:** Post-NMS class allowlist (case-insensitive). Same field for `odet preds`, `image_demo`, deploy/Docker, and ONNX export. Excluded classes still compete in NMS; only the returned list is trimmed. Prefer this over impossible per-class score floors (e.g. `1.1`).
 
@@ -393,7 +393,7 @@ Sweep controls:
 }
 ```
 
-**`make preds` / `make metrics` (Makefile):** The root `Makefile` does **not** pass score, IoU, overlap, or NMS overrides. **`make preds`** runs `tools/save_predictions.py` with **`--no-diagnostics`** only; the val score floor is **`evaluation.val_score_threshold`**; **`make eval-test`** uses **`evaluation.test_score_threshold`** or **0.05**, NMS IoU prefers **`evaluation.final_nms_iou_threshold`**, and tiling uses **`production.overlap_pixels`**. For tiled DOTA, **all tiles** under the split roots are included (**`dataset.filter_empty_gt` is not applied** at inference; training may still drop empty tiles). **`make metrics`** runs **`--metrics-from-json`** with no extra flags: mAP/PR reuse **`predictions.json`** metadata (the values written at inference time). To re-run metrics with different thresholds, call `python tools/save_predictions.py --metrics-from-json <dir> --score-threshold …` yourself.
+**`make preds` / `make metrics` (Makefile):** The root `Makefile` does **not** pass score, IoU, overlap, or NMS overrides. **`make preds`** runs `tools/save_predictions.py` with **`--no-diagnostics`** only; the val score floor is **0.05** for every model (`evaluation.val_score_threshold` is the in-train monitor only); **`make eval-test`** uses **`evaluation.test_score_threshold`** or **0.05**, NMS IoU prefers **`evaluation.final_nms_iou_threshold`**, and tiling uses **`production.overlap_pixels`**. For tiled DOTA, **all tiles** under the split roots are included (**`dataset.filter_empty_gt` is not applied** at inference; training may still drop empty tiles). **`make metrics`** runs **`--metrics-from-json`** with no extra flags: mAP/PR reuse **`predictions.json`** metadata (the values written at inference time). To re-run metrics with different thresholds, call `python tools/save_predictions.py --metrics-from-json <dir> --score-threshold …` yourself.
 
 
 ### `app.py`

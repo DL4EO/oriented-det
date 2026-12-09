@@ -348,7 +348,7 @@ metrics: check-install
 			echo "Error: predictions/ missing. Run make preds first."; \
 			exit 1; \
 		fi; \
-		PRED=$$(find predictions -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -r | head -1); \
+		PRED=$$(find predictions -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-); \
 	fi; \
 	if [ -z "$$PRED" ] || [ ! -f "$$PRED/predictions.json" ]; then \
 		echo "Error: predictions.json not found under $$PRED"; \
@@ -489,7 +489,7 @@ viewer: check-install
 		PRED="$(VIEWER_PRED_DIR)"; \
 		echo "Using VIEWER_PRED_DIR: $$PRED"; \
 	elif [ -d "predictions" ] && [ -n "$$(find predictions -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)" ]; then \
-		PRED=$$(find predictions -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -r | head -1); \
+		PRED=$$(find predictions -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-); \
 		echo "Latest local predictions: $$PRED"; \
 	else \
 		echo "Error: no predictions dir. Set VIEWER_PRED_DIR=predictions/<timestamp> or run make preds."; \

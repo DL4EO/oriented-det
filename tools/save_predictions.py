@@ -1476,7 +1476,7 @@ def run_inference_and_save(experiment_dir: str, checkpoint_path: str, config_pat
         test_dir: unlabeled official DOTA test images (``test/`` or ``test/images/``)
         vis_score_threshold: score threshold for visualization (default: 0.5).
         score_threshold: score threshold for diagnostics and mAP. If None, uses
-            :func:`resolve_preds_score_threshold` (CLI, else ``val_score_threshold`` on val and ``test_score_threshold`` or 0.05 on test).
+            :func:`resolve_preds_score_threshold` (CLI, else 0.05 on val and ``test_score_threshold`` or 0.05 on test).
             Per-class floors merge ``evaluation`` then ``production`` via
             :func:`merge_per_class_score_thresholds`.
         overlap_pixels: sliding-window overlap per axis. If None (and ``overlap_ratio`` is None),
@@ -2347,9 +2347,9 @@ def main():
                        help='Score threshold for visualization (default: 0.5).')
     parser.add_argument('--score-threshold', type=float, default=None,
                        help='Score floor for odet preds diagnostics. '
-                            'Val uses evaluation.val_score_threshold. '
+                            'Val is 0.05 for every model. '
                             'Test uses evaluation.test_score_threshold, or 0.05 when that is null. '
-                            'Ignores production.score_threshold.')
+                            'Ignores production.score_threshold and evaluation.val_score_threshold.')
     parser.add_argument('--no-per-class-score-thresholds', action='store_true',
                        help='Ignore evaluation.val_per_class_score_threshold from config and use the global score threshold only.')
     parser.add_argument(

@@ -82,11 +82,11 @@ See [Installation](getting-started/installation.md) for CUDA, macOS, and CPU set
 - **[User Guide](user-guide/geometry.md)** - Detailed usage for each module
 - **[API Reference](api/geometry.md)** - Complete API documentation
 - **[Examples](examples/inference.md)** - Training, inference, [Docker deploy](examples/deploy.md), and [ONNX export](examples/export.md)
-- **[Roadmap](roadmap.md)** - Planned releases (next v0.5–v0.7, then v1.0 / v1.1; v0.4.5 PKINet on Oriented R-CNN shipped)
+- **[Roadmap](roadmap.md)** - Planned releases (v0.5.0 Swin-T Oriented R-CNN shipped; next v0.5.1–v0.7, then v1.0 / v1.1)
 
 ## Roadmap
 
-**v0.4.5** is shipped — PKINet-S and PKINet-v2-S on Oriented R-CNN, with PKINet-v2-S 1× at official Task 1 **76.71%** (AP75 51.88). **v0.4.4** shipped YOLO-OBB MS Hub **`yolo_obb_dota_le90_12x_ms`** at official Task 1 **79.90%** MS/MS, and YOLO-OBB ONNX pre-NMS export. **v0.4.3** shipped RTMDet-S MS Hub **`rotated_rtmdet_dota_le90_3x_ms`** at **80.13%** (MS/MS; MS/SS **78.92%**) plus live `odet dota-submit --resize-rates`. **v0.4.2** shipped native YOLO-OBB Hub **`yolo_obb_dota_le90_12x`** at SS Task 1 **77.80%**; **v0.4.0** shipped RTMDet SS **77.60%**. Next: Swin-T + FPN (**v0.5–v0.5.2**), then **RoI Transformer** (**v0.6** R50, **v0.6.1** Swin-T) and **ReDet** (**v0.7**). Swin stays on the FPN accuracy line; RTMDet and YOLO-OBB stay the CNN speed models. Recipe work on the six current models remains optional. Oriented DINO is **v1.1**, after the stable API. Details: **[Roadmap](roadmap.md)**.
+**v0.5.0** is shipped — Swin-T Oriented R-CNN 1× Hub **`oriented_rcnn_swin_t_dota_le90_1x`** at official Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25). The 3× recipe is included and not trained. **v0.4.5** shipped PKINet-v2-S 1× at **76.71%**. **v0.4.4** shipped YOLO-OBB MS Hub **`yolo_obb_dota_le90_12x_ms`** at **79.90%** MS/MS. **v0.4.3** shipped RTMDet-S MS Hub **`rotated_rtmdet_dota_le90_3x_ms`** at **80.13%** (MS/MS; MS/SS **78.92%**). **v0.4.2** shipped YOLO-OBB SS **77.80%**; **v0.4.0** shipped RTMDet SS **77.60%**. Next: **v0.5.1** Rotated Faster R-CNN and **v0.5.2** Rotated FCOS on that FPN, then **RoI Transformer** (**v0.6** R50, **v0.6.1** Swin-T) and **ReDet** (**v0.7**). Swin stays on the FPN accuracy line; RTMDet and YOLO-OBB stay the CNN speed models. Recipe work on the six current models remains optional. Oriented DINO is **v1.1**, after the stable API. Details: **[Roadmap](roadmap.md)**.
 
 ## Important Notes
 

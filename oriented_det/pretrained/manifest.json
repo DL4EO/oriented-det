@@ -65,6 +65,15 @@
       "eval_task1_map50": 0.7673,
       "eval_report": "docs/eval-reports/oriented_rcnn_dota_le90_1x/model_analysis.md"
     },
+    "oriented_rcnn_swin_t_dota_le90_1x": {
+      "filename": "oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.pth",
+      "sha256": "eff7995fa6d7b76495aaba6bfb1899403a72f55a09f577d0013ac94eb3f41cda",
+      "source_recipe": "configs/oriented_rcnn/dota_le90_1x_swin_t.json",
+      "experiment_dir": "runs/oriented_rcnn/20261207-071854",
+      "eval_map50": 0.8166,
+      "eval_task1_map50": 0.7753,
+      "eval_report": "docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md"
+    },
     "oriented_rcnn_dota_le90_3x": {
       "filename": "oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.pth",
       "sha256": "3730d3a924a5e7e381db0290f7591d63dc843d00c78d14a9b22c57850b4bb970",

@@ -33,6 +33,8 @@ oriented_rcnn/dota_le90_3x.json
 oriented_rcnn/dota_le90_3x_pkinet_s.json
 oriented_rcnn/dota_le90_1x_pkinet_v2_s.json
 oriented_rcnn/dota_le90_3x_pkinet_v2_s.json
+oriented_rcnn/dota_le90_1x_swin_t.json
+oriented_rcnn/dota_le90_3x_swin_t.json
 oriented_rcnn/hrsc2016_le90_1x.json
 oriented_rcnn/hrsc2016_le90_3x.json
 oriented_rcnn/fair1m_le90_1x.json
