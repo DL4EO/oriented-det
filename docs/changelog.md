@@ -4,11 +4,16 @@ All notable changes to OrientedDet will be documented in this file.
 
 ## [0.5.0] - 2026-12-09
 
-Swin-T Oriented R-CNN. Hub `oriented_rcnn_swin_t_dota_le90_1x` official Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky eval-val is **81.66%** at score ≥ 0.05. The 3× recipe is in the tree and has not been trained.
+Swin-T Oriented R-CNN. Hub [`oriented_rcnn_swin_t_dota_le90_1x`](https://huggingface.co/dl4eo/oriented-det-pretrained) official DOTA v1.0 Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky eval-val is **81.66%** at score ≥ 0.05. Deploy `production.score_threshold` is **0.55**. Single-scale 1024 tiles. The 3× recipe is included and has not been trained. On the single-scale zoo, YOLO-OBB **77.80%** and RTMDet-S **77.60%** stay ahead. Swin-T is the leading FPN line.
+
+```bash
+odet pretrained download oriented_rcnn_swin_t_dota_le90_1x
+```
 
 ### Added
 
-- **Swin-T + FPN** on Oriented R-CNN. ImageNet weights are torchvision `Swin_T_Weights.IMAGENET1K_V1`. Each stage output has its own LayerNorm. `relative_position_bias_table` joins the zero-decay group. Recipes: [`dota_le90_1x_swin_t.json`](../configs/oriented_rcnn/dota_le90_1x_swin_t.json) (the **77.53%** run) and [`dota_le90_3x_swin_t.json`](../configs/oriented_rcnn/dota_le90_3x_swin_t.json) (36 epochs, not trained). A full detector checkpoint skips the ImageNet download. Report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/`](eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
+- **PKINet-v2-S 1× Hub** — `oriented_rcnn_pkinet_v2_s_dota_le90_1x`. Official Task 1 **76.71%** (AP75 51.88, COCO mAP 47.70), the v0.4.5 run. No score-0.05 eval-val. PKINet-S has no trained checkpoint and no Hub file.
+- **Swin-T + FPN** on Oriented R-CNN. ImageNet weights are torchvision `Swin_T_Weights.IMAGENET1K_V1`. Each stage output has its own LayerNorm. `relative_position_bias_table` joins the zero-decay group. Recipes: [`dota_le90_1x_swin_t.json`](../configs/oriented_rcnn/dota_le90_1x_swin_t.json) (the **77.53%** run) and [`dota_le90_3x_swin_t.json`](../configs/oriented_rcnn/dota_le90_3x_swin_t.json) (36 epochs, not trained). A full detector checkpoint skips the ImageNet download. One ONNX pre-NMS parity check covers this backbone. Report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/`](eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
 
 ### Changed
 

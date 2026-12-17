@@ -1,0 +1,710 @@
+Loading configuration from: configs/oriented_rcnn/dota_le90_1x_pkinet_v2_s.json
+Training log file: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225/train.log
+================================================================================
+ORIENTED_RCNN Training
+================================================================================
+Source git: v0.4.4-dirty (dirty working tree)
+Source branch: main
+Source commit date: 2026-12-03T02:28:03+00:00
+Package: oriented-det 0.4.1
+PyTorch Version: 2.5.1+cu121
+CUDA Available: True
+MPS (Apple Silicon) Available: False
+CUDA Device: NVIDIA L4
+Mixed Precision (AMP): False
+
+Checking dataset directories...
+Train tiles (2 root(s)):
+  /path/to/data/DOTA-v1.0-tiled/train
+    Images exist: True
+    Labels exist: True
+  /path/to/data/DOTA-v1.0-tiled/val
+    Images exist: True
+    Labels exist: True
+
+Val tiles (1 root(s)):
+  /path/to/data/DOTA-v1.0-tiled/val
+    Images exist: True
+    Labels exist: True
+
+
+Loading datasets...
+DOTA filter_empty_gt (MMRotate-style):
+  train: filter_empty_gt dropped 19464 / 33155 tiles (13691 kept)
+  val: filter_empty_gt dropped 4548 / 7669 tiles (3121 kept)
+
+Found 15 classes:
+  0: baseball-diamond
+  1: basketball-court
+  2: bridge
+  3: ground-track-field
+  4: harbor
+  5: helicopter
+  6: large-vehicle
+  7: plane
+  8: roundabout
+  9: ship
+  10: small-vehicle
+  11: soccer-ball-field
+  12: storage-tank
+  13: swimming-pool
+  14: tennis-court
+
+Number of classes (foreground): 15
+Class mapping: {'baseball-diamond': 1, 'basketball-court': 2, 'bridge': 3, 'ground-track-field': 4, 'harbor': 5, 'helicopter': 6, 'large-vehicle': 7, 'plane': 8, 'roundabout': 9, 'ship': 10, 'small-vehicle': 11, 'soccer-ball-field': 12, 'storage-tank': 13, 'swimming-pool': 14, 'tennis-court': 15}
+
+Analyzing class distribution in training set...
+
+================================================================================
+Class Distribution Analysis - Training Set
+================================================================================
+Total objects: 264,176
+Total classes: 15
+
+Class Name           Count        Percentage  
+--------------------------------------------------------------------------------
+ship                     82,131       31.09%
+small-vehicle            63,156       23.91%
+large-vehicle            45,972       17.40%
+plane                    20,023        7.58%
+harbor                   17,028        6.45%
+storage-tank             14,971        5.67%
+tennis-court              6,149        2.33%
+swimming-pool             4,273        1.62%
+bridge                    4,122        1.56%
+helicopter                1,286        0.49%
+basketball-court          1,269        0.48%
+baseball-diamond          1,120        0.42%
+roundabout                1,017        0.38%
+soccer-ball-field           874        0.33%
+ground-track-field          785        0.30%
+--------------------------------------------------------------------------------
+
+Imbalance Ratio (max/min): 104.63x
+Most frequent class: ship (82,131 instances)
+Least frequent class: ground-track-field (785 instances)
+
+Class weighting disabled (loss_type=cross_entropy)
+
+Loss configuration: cross_entropy
+
+
+Training configuration created:
+  Model type: oriented_rcnn
+  Experiment timestamp: 20261205-050225
+  Number of classes: 15
+  Batch size: 2
+  Learning rate: 0.0001
+  Epochs: 12
+
+Creating collate functions...
+  - Training: no Albumentations augmentation (flips: horizontal, vertical, diagonal p=0.5; rotate off)
+  - Validation: no augmentation
+
+Creating data loaders...
+Training samples: 13691
+Validation samples: 3121
+Batches per epoch: 6846
+
+Creating model...
+Using device: cuda
+PKINet-v2 ImageNet load missing keys (0): []
+PKINet-v2 ImageNet load unexpected keys (0): []
+
+Complete ORIENTED_RCNN model created:
+  Backbone: pkinet_v2_s
+  Number of classes: 15 (foreground)
+  Pretrained backbone: True
+  Trainable backbone layers: 5 (all layers)
+  RPN anchor reference angles (fixed horizontal priors, not configurable): ['0.0°']
+  Anchor scales: [8]
+  Anchor ratios: [0.5, 1.0, 2.0]
+  FPN strides: [4, 8, 16, 32, 64]
+  FPN levels: 5 (P2, P3, P4, P5, P6)
+  ROI Loss Type: cross_entropy
+
+  Total parameters: 30,726,890
+  Trainable parameters: 30,726,890
+
+Configuration saved to: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225/config.json
+
+Optimizer: AdamW (betas=(0.9, 0.999))
+
+Learning rate warmup enabled: 500 optimizer steps
+  Warmup: 0 → 0.0001 over 500 steps
+  After warmup: MultiStepLR at epochs [8, 11], gamma=0.1
+
+Experiment directory: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225
+TensorBoard logging enabled. Logs saved to: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225
+View logs with: tensorboard --logdir /path/to/oriented-det/runs/oriented_rcnn
+View this experiment with: tensorboard --logdir /path/to/oriented-det/runs/oriented_rcnn/20261205-050225
+
+Training configuration:
+  Epochs: 12
+  Learning rate: 0.000100
+  Batch size per GPU: 2
+  Gradient accumulation: 1
+  Best checkpoint metric: mAP (higher_is_better=True)
+  Effective batch size: 2
+  Mixed precision: False
+  Eval (mAP / val matching): score_threshold=0.3, iou_threshold=0.5 (evaluation.val_score_threshold; production does not override)
+  Eval IoU backend (mAP / GT cover): exact CPU polygon
+  Eval IoU backend (final mAP): exact CPU polygon
+
+Starting training from scratch (no checkpoint loaded)
+
+Starting epoch: 0
+
+Profiling disabled
+
+================================================================================
+Starting training...
+================================================================================
+TensorBoard: tensorboard --logdir /path/to/oriented-det/runs/oriented_rcnn
+================================================================================
+
+Training started at: 2026-12-05T05:02:54+00:00
+
+Epoch 1/12
+--------------------------------------------------
+Epoch 1/12 complete: 6846/6846 batches, loss: 0.6806
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=125.7, bg=965.2, ignore=0.0, sampled_fg=64.6, sampled_bg=445.6, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 18.53
+  Avg Detections per Image (score≥0.5): 15.37
+  Max detection score: 1.000
+  Mean detection score: 0.530
+  Time per Step: 0.2269
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 25m this epoch (avg 3h 25m) | ETA ~1d 13h 44m for 11 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 2/12
+--------------------------------------------------
+Epoch 2/12 complete: 6846/6846 batches, loss: 0.5849
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=142.9, bg=916.6, ignore=0.0, sampled_fg=70.3, sampled_bg=437.2, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 18.09  ↓0.44
+  Avg Detections per Image (score≥0.5): 15.26  ↓0.11
+  Max detection score: 1.000
+  Mean detection score: 0.543
+  Time per Step: 0.2253  ↑0.0016
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 15m this epoch (avg 3h 20m) | ETA ~1d 9h 27m for 10 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 3/12
+--------------------------------------------------
+Epoch 3/12 complete: 6846/6846 batches, loss: 0.5379
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=151.6, bg=891.7, ignore=0.0, sampled_fg=73.3, sampled_bg=431.6, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 18.13  ↑0.03
+  Avg Detections per Image (score≥0.5): 15.35  ↑0.09
+  Max detection score: 1.000
+  Mean detection score: 0.566
+  Time per Step: 0.2245  ↑0.0008
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 12m this epoch (avg 3h 17m) | ETA ~1d 5h 40m for 9 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 4/12
+--------------------------------------------------
+Epoch 4/12 complete: 6846/6846 batches, loss: 0.5085
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=157.4, bg=875.7, ignore=0.0, sampled_fg=75.3, sampled_bg=427.6, matched_gt=19.3, match_rate=100.00%
+
+Computing mAP (periodic evaluation: every 4 epoch(s))...
+Validation complete: 1561 batches
+
+Computing mAP (this may take a while)...
+  Eval filters: score≥0.3000, IoU≥0.50
+  Images: 3,121
+  Total detections (post score filter): 51,201 (16.4 per image)
+  Total ground truths: 57,768 (18.5 per image)
+  Warning: Large number of detections may slow down mAP computation
+  Consider increasing evaluation.val_score_threshold (current: 0.3) for faster mAP matching
+mAP: exact rotated IoU on CPU (backend='shapely'; GPU sampling IoU disabled)
+  Computing AP for baseball-diamond: 388 dets, 364 GTs (141,232 IoU calculations)
+  Computing AP for bridge: 975 dets, 666 GTs (649,350 IoU calculations)
+  WARNING: harbor has 17,716,356 IoU calculations (4,122 dets × 4,298 GTs). This will be slow!
+  Computing AP for harbor: 4,122 dets, 4,298 GTs (17,716,356 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for harbor (17,716,356 calculations)
+    Processing 4,122 detections in chunks of 1,163
+  WARNING: large-vehicle has 92,861,638 IoU calculations (9,881 dets × 9,398 GTs). This will be slow!
+  Computing AP for large-vehicle: 9,881 dets, 9,398 GTs (92,861,638 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for large-vehicle (92,861,638 calculations)
+    Processing 9,881 detections in chunks of 532
+  WARNING: plane has 22,921,695 IoU calculations (4,845 dets × 4,731 GTs). This will be slow!
+  Computing AP for plane: 4,845 dets, 4,731 GTs (22,921,695 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for plane (22,921,695 calculations)
+    Processing 4,845 detections in chunks of 1,056
+  Computing AP for roundabout: 395 dets, 256 GTs (101,120 IoU calculations)
+  WARNING: ship has 259,494,534 IoU calculations (14,001 dets × 18,534 GTs). This will be slow!
+  Computing AP for ship: 14,001 dets, 18,534 GTs (259,494,534 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for ship (259,494,534 calculations)
+    Processing 14,001 detections in chunks of 269
+  WARNING: small-vehicle has 107,868,786 IoU calculations (9,498 dets × 11,357 GTs). This will be slow!
+  Computing AP for small-vehicle: 9,498 dets, 11,357 GTs (107,868,786 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for small-vehicle (107,868,786 calculations)
+    Processing 9,498 detections in chunks of 440
+  WARNING: storage-tank has 17,653,779 IoU calculations (3,509 dets × 5,031 GTs). This will be slow!
+  Computing AP for storage-tank: 3,509 dets, 5,031 GTs (17,653,779 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for storage-tank (17,653,779 calculations)
+    Processing 3,509 detections in chunks of 993
+  Computing AP for swimming-pool: 790 dets, 693 GTs (547,470 IoU calculations)
+  Computing AP for tennis-court: 1,650 dets, 1,529 GTs (2,522,850 IoU calculations)
+  mAP computation completed in 9m 8s. mAP: 0.7182
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 17.70  ↓0.43
+  Avg Detections per Image (score≥0.5): 15.21  ↓0.15
+  Max detection score: 1.000
+  Mean detection score: 0.633
+  Time per Step: 0.2217  ↑0.0028
+  Accuracy: 0.8004 (80.04%)
+  Correct Predictions: 40983/51201 (matched detections)
+  Ground Truth objects: 57768
+  GT covered pre-eval-threshold: 42804/57768
+  GT covered post-eval-threshold: 41000/57768
+  GT lost by eval-threshold filtering: 1804
+  GT cover rate pre-eval-threshold: 74.10%
+  GT cover rate post-eval-threshold: 70.97%
+  GT IoU vs raw dets (eval IoU threshold=0.50; per-GT max IoU over all dets / over same-class dets):
+    mean best IoU (any class): 0.6127, median: 0.7857
+    mean best IoU (correct class): 0.6078, median: 0.7843
+    per-class mean best IoU (raw detections):
+      | class              | gts | mean_any | mean_same | med_same |
+      |--------------------|-----:|----------:|-----------:|----------:|
+      | baseball-diamond   | 362 |   0.7198 |    0.7166 |   0.7937 |
+      | basketball-court   | 278 |   0.8205 |    0.8149 |   0.8425 |
+      | bridge             | 664 |   0.5606 |    0.5603 |   0.6452 |
+      | ground-track-field | 216 |   0.7836 |    0.7759 |   0.8370 |
+      | harbor             | 4298 |   0.6439 |    0.6360 |   0.7287 |
+      | helicopter         | 157 |   0.6918 |    0.6474 |   0.7436 |
+      | large-vehicle      | 9398 |   0.7190 |    0.7085 |   0.8106 |
+      | plane              | 4731 |   0.8089 |    0.8075 |   0.8552 |
+      | roundabout         | 256 |   0.6738 |    0.6736 |   0.7672 |
+      | ship               | 18534 |   0.5654 |    0.5634 |   0.7881 |
+      | small-vehicle      | 11357 |   0.4827 |    0.4769 |   0.6915 |
+      | soccer-ball-field  | 259 |   0.7271 |    0.6888 |   0.8214 |
+      | storage-tank       | 5031 |   0.5663 |    0.5647 |   0.7714 |
+      | swimming-pool      | 693 |   0.5783 |    0.5770 |   0.6470 |
+      | tennis-court       | 1529 |   0.8682 |    0.8628 |   0.9074 |
+      | global             | 57763 |   0.6127 |    0.6078 |   0.7843 |
+    GTs with IoU≥thresh but no same-class hit (wrong-class / misaligned): 292
+    GTs with no detection above IoU thresh (missed / poor loc): 14642
+    GTs with 0% best IoU vs any detection (no spatial overlap): 11543 (19.98% of GTs)
+    histogram best IoU (any class) [0,0.25)/[0.25,0.5)/[0.5,0.75)/[0.75,1]: 13538/1104/9248/33873
+    histogram best IoU (correct class) [0,0.25)/[0.25,0.5)/[0.5,0.75)/[0.75,1]: 13885/1049/9203/33626
+  Class-agnostic duplicate rate (post score thresh; IoU≥0.50 vs a higher-score box): micro=1.39% (713/51201 boxes), macro mean over images with detections=1.93% (3065 images)
+  mAP: 0.7182 (71.82%)
+  Per-Class AP:
+    baseball-diamond: 0.7973 (79.73%)
+    basketball-court: 0.8819 (88.19%)
+    bridge: 0.5298 (52.98%)
+    ground-track-field: 0.8607 (86.07%)
+    harbor: 0.6884 (68.84%)
+    helicopter: 0.6592 (65.92%)
+    large-vehicle: 0.7932 (79.32%)
+    plane: 0.9026 (90.26%)
+    roundabout: 0.6866 (68.66%)
+    ship: 0.6324 (63.24%)
+    small-vehicle: 0.4872 (48.72%)
+    soccer-ball-field: 0.7057 (70.57%)
+    storage-tank: 0.6315 (63.15%)
+    swimming-pool: 0.6075 (60.75%)
+    tennis-court: 0.9088 (90.88%)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 19m this epoch (avg 3h 18m) | ETA ~1d 2h 26m for 8 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 5/12
+--------------------------------------------------
+Epoch 5/12 complete: 6846/6846 batches, loss: 0.4875
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=161.3, bg=862.7, ignore=0.0, sampled_fg=76.7, sampled_bg=424.3, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 17.44  ↓0.26
+  Avg Detections per Image (score≥0.5): 15.10  ↓0.11
+  Max detection score: 1.000
+  Mean detection score: 0.617
+  Time per Step: 0.2201  ↑0.0016
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 8m this epoch (avg 3h 16m) | ETA ~22h 54m for 7 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 6/12
+--------------------------------------------------
+Epoch 6/12 complete: 6846/6846 batches, loss: 0.4712
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=164.2, bg=854.4, ignore=0.0, sampled_fg=77.8, sampled_bg=421.5, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 17.22  ↓0.22
+  Avg Detections per Image (score≥0.5): 15.00  ↓0.10
+  Max detection score: 1.000
+  Mean detection score: 0.652
+  Time per Step: 0.2193  ↑0.0008
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 7m this epoch (avg 3h 14m) | ETA ~19h 29m for 6 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 7/12
+--------------------------------------------------
+Epoch 7/12 complete: 6846/6846 batches, loss: 0.4581
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=166.5, bg=846.4, ignore=0.0, sampled_fg=78.7, sampled_bg=419.2, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 17.08  ↓0.14
+  Avg Detections per Image (score≥0.5): 14.93  ↓0.07
+  Max detection score: 1.000
+  Mean detection score: 0.640
+  Time per Step: 0.2180  ↑0.0012
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 6m this epoch (avg 3h 13m) | ETA ~16h 8m for 5 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 8/12
+--------------------------------------------------
+Epoch 8/12 complete: 6846/6846 batches, loss: 0.4468
+  Effective LR: ref=1.000e-04 (0=1.000e-04)
+  ROI hints: pos=168.2, bg=840.4, ignore=0.0, sampled_fg=79.4, sampled_bg=417.3, matched_gt=19.3, match_rate=100.00%
+
+Computing mAP (periodic evaluation: every 4 epoch(s))...
+Validation complete: 1561 batches
+
+Computing mAP (this may take a while)...
+  Eval filters: score≥0.3000, IoU≥0.50
+  Images: 3,121
+  Total detections (post score filter): 48,097 (15.4 per image)
+  Total ground truths: 57,768 (18.5 per image)
+mAP: exact rotated IoU on CPU (backend='shapely'; GPU sampling IoU disabled)
+  Computing AP for baseball-diamond: 451 dets, 364 GTs (164,164 IoU calculations)
+  Computing AP for bridge: 876 dets, 666 GTs (583,416 IoU calculations)
+  WARNING: harbor has 17,054,464 IoU calculations (3,968 dets × 4,298 GTs). This will be slow!
+  Computing AP for harbor: 3,968 dets, 4,298 GTs (17,054,464 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for harbor (17,054,464 calculations)
+    Processing 3,968 detections in chunks of 1,163
+  WARNING: large-vehicle has 85,324,442 IoU calculations (9,079 dets × 9,398 GTs). This will be slow!
+  Computing AP for large-vehicle: 9,079 dets, 9,398 GTs (85,324,442 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for large-vehicle (85,324,442 calculations)
+    Processing 9,079 detections in chunks of 532
+  WARNING: plane has 22,992,660 IoU calculations (4,860 dets × 4,731 GTs). This will be slow!
+  Computing AP for plane: 4,860 dets, 4,731 GTs (22,992,660 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for plane (22,992,660 calculations)
+    Processing 4,860 detections in chunks of 1,056
+  Computing AP for roundabout: 436 dets, 256 GTs (111,616 IoU calculations)
+  WARNING: ship has 247,781,046 IoU calculations (13,369 dets × 18,534 GTs). This will be slow!
+  Computing AP for ship: 13,369 dets, 18,534 GTs (247,781,046 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for ship (247,781,046 calculations)
+    Processing 13,369 detections in chunks of 269
+  WARNING: small-vehicle has 91,242,138 IoU calculations (8,034 dets × 11,357 GTs). This will be slow!
+  Computing AP for small-vehicle: 8,034 dets, 11,357 GTs (91,242,138 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for small-vehicle (91,242,138 calculations)
+    Processing 8,034 detections in chunks of 440
+  Computing AP for soccer-ball-field: 455 dets, 260 GTs (118,300 IoU calculations)
+  WARNING: storage-tank has 18,166,941 IoU calculations (3,611 dets × 5,031 GTs). This will be slow!
+  Computing AP for storage-tank: 3,611 dets, 5,031 GTs (18,166,941 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for storage-tank (18,166,941 calculations)
+    Processing 3,611 detections in chunks of 993
+  Computing AP for swimming-pool: 504 dets, 693 GTs (349,272 IoU calculations)
+  Computing AP for tennis-court: 1,541 dets, 1,529 GTs (2,356,189 IoU calculations)
+  mAP computation completed in 8m 27s. mAP: 0.7442
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 16.87  ↓0.21
+  Avg Detections per Image (score≥0.5): 14.81  ↓0.11
+  Max detection score: 1.000
+  Mean detection score: 0.692
+  Time per Step: 0.2165  ↑0.0015
+  Accuracy: 0.8585 (85.85%)
+  Correct Predictions: 41291/48097 (matched detections)
+  Ground Truth objects: 57768
+  GT covered pre-eval-threshold: 43421/57768
+  GT covered post-eval-threshold: 41303/57768
+  GT lost by eval-threshold filtering: 2118
+  GT cover rate pre-eval-threshold: 75.16%
+  GT cover rate post-eval-threshold: 71.50%
+  GT IoU vs raw dets (eval IoU threshold=0.50; per-GT max IoU over all dets / over same-class dets):
+    mean best IoU (any class): 0.6151, median: 0.7806
+    mean best IoU (correct class): 0.6110, median: 0.7797
+    per-class mean best IoU (raw detections):
+      | class              | gts | mean_any | mean_same | med_same |
+      |--------------------|-----:|----------:|-----------:|----------:|
+      | baseball-diamond   | 363 |   0.7521 |    0.7514 |   0.7960 |
+      | basketball-court   | 278 |   0.8440 |    0.8394 |   0.8711 |
+      | bridge             | 665 |   0.5938 |    0.5890 |   0.6754 |
+      | ground-track-field | 216 |   0.8020 |    0.7936 |   0.8513 |
+      | harbor             | 4298 |   0.6706 |    0.6648 |   0.7564 |
+      | helicopter         | 157 |   0.7041 |    0.6865 |   0.7526 |
+      | large-vehicle      | 9397 |   0.7139 |    0.7106 |   0.8078 |
+      | plane              | 4731 |   0.8173 |    0.8172 |   0.8544 |
+      | roundabout         | 256 |   0.6926 |    0.6926 |   0.7898 |
+      | ship               | 18531 |   0.5568 |    0.5551 |   0.7723 |
+      | small-vehicle      | 11357 |   0.4834 |    0.4726 |   0.6909 |
+      | soccer-ball-field  | 260 |   0.7580 |    0.7208 |   0.8300 |
+      | storage-tank       | 5031 |   0.5907 |    0.5903 |   0.7861 |
+      | swimming-pool      | 693 |   0.5464 |    0.5446 |   0.6136 |
+      | tennis-court       | 1529 |   0.8858 |    0.8802 |   0.9153 |
+      | global             | 57762 |   0.6151 |    0.6110 |   0.7797 |
+    GTs with IoU≥thresh but no same-class hit (wrong-class / misaligned): 258
+    GTs with no detection above IoU thresh (missed / poor loc): 14078
+    GTs with 0% best IoU vs any detection (no spatial overlap): 11596 (20.08% of GTs)
+    histogram best IoU (any class) [0,0.25)/[0.25,0.5)/[0.5,0.75)/[0.75,1]: 13330/748/10079/33605
+    histogram best IoU (correct class) [0,0.25)/[0.25,0.5)/[0.5,0.75)/[0.75,1]: 13626/710/10014/33412
+  Class-agnostic duplicate rate (post score thresh; IoU≥0.50 vs a higher-score box): micro=0.79% (378/48097 boxes), macro mean over images with detections=1.18% (3073 images)
+  mAP: 0.7442  ↑0.0260 (74.42%)
+  Per-Class AP:
+    baseball-diamond: 0.7923  ↓0.0050 (79.23%)
+    basketball-court: 0.8973  ↑0.0154 (89.73%)
+    bridge: 0.6250  ↑0.0952 (62.50%)
+    ground-track-field: 0.8608  ↑0.0001 (86.08%)
+    harbor: 0.7904  ↑0.1020 (79.04%)
+    helicopter: 0.8026  ↑0.1435 (80.26%)
+    large-vehicle: 0.8012  ↑0.0080 (80.12%)
+    plane: 0.9059  ↑0.0033 (90.59%)
+    roundabout: 0.7866  ↑0.1000 (78.66%)
+    ship: 0.6336  ↑0.0012 (63.36%)
+    small-vehicle: 0.5036  ↑0.0164 (50.36%)
+    soccer-ball-field: 0.7646  ↑0.0588 (76.46%)
+    storage-tank: 0.6313  ↓0.0002 (63.13%)
+    swimming-pool: 0.4587  ↓0.1488 (45.87%)
+    tennis-court: 0.9090  ↑0.0001 (90.90%)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 14m this epoch (avg 3h 13m) | ETA ~12h 55m for 4 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 9/12
+--------------------------------------------------
+Epoch 9/12 complete: 6846/6846 batches, loss: 0.4331
+  Effective LR: ref=1.000e-05 (0=1.000e-05)
+  ROI hints: pos=169.8, bg=830.8, ignore=0.0, sampled_fg=80.3, sampled_bg=414.5, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 16.76  ↓0.11
+  Avg Detections per Image (score≥0.5): 14.79  ↓0.03
+  Max detection score: 1.000
+  Mean detection score: 0.707
+  Time per Step: 0.2154  ↑0.0011
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 2h 59m this epoch (avg 3h 12m) | ETA ~9h 36m for 3 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 10/12
+--------------------------------------------------
+Epoch 10/12 complete: 6846/6846 batches, loss: 0.4208
+  Effective LR: ref=1.000e-05 (0=1.000e-05)
+  ROI hints: pos=171.2, bg=823.0, ignore=0.0, sampled_fg=81.0, sampled_bg=411.9, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 16.69  ↓0.08
+  Avg Detections per Image (score≥0.5): 14.77  ↓0.02
+  Max detection score: 1.000
+  Mean detection score: 0.713
+  Time per Step: 0.2145  ↑0.0009
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 2h 58m this epoch (avg 3h 10m) | ETA ~6h 21m for 2 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 11/12
+--------------------------------------------------
+Epoch 11/12 complete: 6846/6846 batches, loss: 0.4103
+  Effective LR: ref=1.000e-05 (0=1.000e-05)
+  ROI hints: pos=172.3, bg=816.3, ignore=0.0, sampled_fg=81.7, sampled_bg=409.7, matched_gt=19.3, match_rate=100.00%
+Validation complete: 1561 batches
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 16.61  ↓0.08
+  Avg Detections per Image (score≥0.5): 14.76  ↓0.01
+  Max detection score: 1.000
+  Mean detection score: 0.738
+  Time per Step: 0.2136  ↑0.0009
+  Accuracy / GT cover: (skipped — computed on mAP epochs)
+  Ground Truth objects: 57768
+  mAP: (skipped)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 2h 58m this epoch (avg 3h 9m) | ETA ~3h 9m for 1 epoch(s) left, mAP every 4 epoch(s).
+
+Epoch 12/12
+--------------------------------------------------
+Epoch 12/12 complete: 6846/6846 batches, loss: 0.4009
+  Effective LR: ref=1.000e-06 (0=1.000e-06)
+  ROI hints: pos=173.3, bg=810.4, ignore=0.0, sampled_fg=82.3, sampled_bg=407.7, matched_gt=19.3, match_rate=100.00%
+
+Computing mAP (periodic evaluation: every 4 epoch(s))...
+Validation complete: 1561 batches
+
+Computing mAP (this may take a while)...
+  Eval filters: score≥0.3000, IoU≥0.50
+  Images: 3,121
+  Total detections (post score filter): 50,691 (16.2 per image)
+  Total ground truths: 57,768 (18.5 per image)
+  Warning: Large number of detections may slow down mAP computation
+  Consider increasing evaluation.val_score_threshold (current: 0.3) for faster mAP matching
+mAP: exact rotated IoU on CPU (backend='shapely'; GPU sampling IoU disabled)
+  Computing AP for baseball-diamond: 400 dets, 364 GTs (145,600 IoU calculations)
+  Computing AP for bridge: 895 dets, 666 GTs (596,070 IoU calculations)
+  WARNING: harbor has 18,567,360 IoU calculations (4,320 dets × 4,298 GTs). This will be slow!
+  Computing AP for harbor: 4,320 dets, 4,298 GTs (18,567,360 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for harbor (18,567,360 calculations)
+    Processing 4,320 detections in chunks of 1,163
+  WARNING: large-vehicle has 91,686,888 IoU calculations (9,756 dets × 9,398 GTs). This will be slow!
+  Computing AP for large-vehicle: 9,756 dets, 9,398 GTs (91,686,888 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for large-vehicle (91,686,888 calculations)
+    Processing 9,756 detections in chunks of 532
+  WARNING: plane has 22,770,303 IoU calculations (4,813 dets × 4,731 GTs). This will be slow!
+  Computing AP for plane: 4,813 dets, 4,731 GTs (22,770,303 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for plane (22,770,303 calculations)
+    Processing 4,813 detections in chunks of 1,056
+  WARNING: ship has 255,657,996 IoU calculations (13,794 dets × 18,534 GTs). This will be slow!
+  Computing AP for ship: 13,794 dets, 18,534 GTs (255,657,996 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for ship (255,657,996 calculations)
+    Processing 13,794 detections in chunks of 269
+  WARNING: small-vehicle has 101,224,941 IoU calculations (8,913 dets × 11,357 GTs). This will be slow!
+  Computing AP for small-vehicle: 8,913 dets, 11,357 GTs (101,224,941 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for small-vehicle (101,224,941 calculations)
+    Processing 8,913 detections in chunks of 440
+  WARNING: storage-tank has 20,345,364 IoU calculations (4,044 dets × 5,031 GTs). This will be slow!
+  Computing AP for storage-tank: 4,044 dets, 5,031 GTs (20,345,364 IoU calculations)
+    Using chunked batch IoU computation (CPU exact (shapely)) for storage-tank (20,345,364 calculations)
+    Processing 4,044 detections in chunks of 993
+  Computing AP for swimming-pool: 796 dets, 693 GTs (551,628 IoU calculations)
+  Computing AP for tennis-court: 1,562 dets, 1,529 GTs (2,388,298 IoU calculations)
+  mAP computation completed in 9m 1s. mAP: 0.7961
+Validation Metrics:
+--------------------------------------------------
+  Eval thresholds (mAP / matching): score≥0.3000, IoU≥0.50
+  Avg Detections per Image (score≥0.3000): 16.58  ↓0.03
+  Avg Detections per Image (score≥0.5): 14.78  ↑0.02
+  Max detection score: 1.000
+  Mean detection score: 0.734
+  Time per Step: 0.2130  ↑0.0006
+  Accuracy: 0.8575 (85.75%)
+  Correct Predictions: 43466/50691 (matched detections)
+  Ground Truth objects: 57768
+  GT covered pre-eval-threshold: 44663/57768
+  GT covered post-eval-threshold: 43477/57768
+  GT lost by eval-threshold filtering: 1186
+  GT cover rate pre-eval-threshold: 77.31%
+  GT cover rate post-eval-threshold: 75.26%
+  GT IoU vs raw dets (eval IoU threshold=0.50; per-GT max IoU over all dets / over same-class dets):
+    mean best IoU (any class): 0.6501, median: 0.8148
+    mean best IoU (correct class): 0.6466, median: 0.8142
+    per-class mean best IoU (raw detections):
+      | class              | gts | mean_any | mean_same | med_same |
+      |--------------------|-----:|----------:|-----------:|----------:|
+      | baseball-diamond   | 364 |   0.8186 |    0.8180 |   0.8471 |
+      | basketball-court   | 278 |   0.8887 |    0.8886 |   0.9018 |
+      | bridge             | 666 |   0.6623 |    0.6618 |   0.7289 |
+      | ground-track-field | 216 |   0.8320 |    0.8240 |   0.8702 |
+      | harbor             | 4298 |   0.7161 |    0.7118 |   0.8016 |
+      | helicopter         | 157 |   0.7995 |    0.7995 |   0.8182 |
+      | large-vehicle      | 9398 |   0.7512 |    0.7463 |   0.8389 |
+      | plane              | 4731 |   0.8466 |    0.8466 |   0.8863 |
+      | roundabout         | 256 |   0.7669 |    0.7669 |   0.8384 |
+      | ship               | 18534 |   0.5820 |    0.5812 |   0.8070 |
+      | small-vehicle      | 11357 |   0.5170 |    0.5077 |   0.7274 |
+      | soccer-ball-field  | 260 |   0.8162 |    0.8062 |   0.8862 |
+      | storage-tank       | 5030 |   0.6415 |    0.6415 |   0.8151 |
+      | swimming-pool      | 693 |   0.6280 |    0.6279 |   0.7021 |
+      | tennis-court       | 1529 |   0.9082 |    0.9024 |   0.9314 |
+      | global             | 57767 |   0.6501 |    0.6466 |   0.8142 |
+    GTs with IoU≥thresh but no same-class hit (wrong-class / misaligned): 224
+    GTs with no detection above IoU thresh (missed / poor loc): 12878
+    GTs with 0% best IoU vs any detection (no spatial overlap): 10579 (18.31% of GTs)
+    histogram best IoU (any class) [0,0.25)/[0.25,0.5)/[0.5,0.75)/[0.75,1]: 12294/584/7015/37874
+    histogram best IoU (correct class) [0,0.25)/[0.25,0.5)/[0.5,0.75)/[0.75,1]: 12534/568/6968/37697
+  Class-agnostic duplicate rate (post score thresh; IoU≥0.50 vs a higher-score box): micro=0.45% (226/50691 boxes), macro mean over images with detections=0.66% (3101 images)
+  mAP: 0.7961  ↑0.0519 (79.61%)
+  Per-Class AP:
+    baseball-diamond: 0.9017  ↑0.1094 (90.17%)
+    basketball-court: 0.8997  ↑0.0024 (89.97%)
+    bridge: 0.6826  ↑0.0576 (68.26%)
+    ground-track-field: 0.8931  ↑0.0323 (89.31%)
+    harbor: 0.8033  ↑0.0129 (80.33%)
+    helicopter: 0.9003  ↑0.0976 (90.03%)
+    large-vehicle: 0.8090  ↑0.0078 (80.90%)
+    plane: 0.9077  ↑0.0018 (90.77%)
+    roundabout: 0.8865  ↑0.0999 (88.65%)
+    ship: 0.6351  ↑0.0015 (63.51%)
+    small-vehicle: 0.5194  ↑0.0157 (51.94%)
+    soccer-ball-field: 0.8054  ↑0.0409 (80.54%)
+    storage-tank: 0.7196  ↑0.0883 (71.96%)
+    swimming-pool: 0.6691  ↑0.2104 (66.91%)
+    tennis-court: 0.9090  ↑0.0001 (90.90%)
+  Ground Truth Classes: 15 classes
+  Predicted Classes: 15 classes
+  Timing: 3h 6m this epoch (avg 3h 9m) | Training loop finished (no final mAP).
+
+================================================================================
+Training timing summary
+================================================================================
+  Started:   2026-12-05T05:02:54+00:00
+  Finished:  2026-12-06T18:55:40+00:00
+  Total wall: 1d 13h 52m (136365.7 s)
+  Epochs:    12 completed (mean 3h 9m, min 2h 58m, max 3h 25m)
+================================================================================
+
+================================================================================
+Training completed successfully!
+================================================================================
+Experiment directory: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225
+  Checkpoints saved to: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225/checkpoints
+  TensorBoard logs saved to: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225
+  Config saved to: /path/to/oriented-det/runs/oriented_rcnn/20261205-050225/config.json
+
+View TensorBoard with:
+  tensorboard --logdir /path/to/oriented-det/runs/oriented_rcnn
+  tensorboard --logdir /path/to/oriented-det/runs/oriented_rcnn/20261205-050225

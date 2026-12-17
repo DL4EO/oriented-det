@@ -75,6 +75,14 @@ Environment overrides: see [oriented_det/pretrained/README.md](../oriented_det/p
 
 **Finetune from 1×, not 3×.** Official Task 1 AP50 drops (76.73 → 74.88); 3× leaky eval-val (82.92%) is train+val tile memorization (eval-val − Task 1 is 8.0 vs 0.93 on 1×). AP75 is the 3× gain (51.23 vs 50.24) if the target needs tight boxes. See [oriented_rcnn/README.md](../configs/oriented_rcnn/README.md#1x-vs-3x).
 
+### Oriented R-CNN PKINet-v2-S FPN
+
+| Slug | Recipe | mAP50 | Config | Final config | Final log |
+|------|--------|-------|--------|--------------|-----------|
+| `oriented_rcnn_pkinet_v2_s_dota_le90_1x` | 1× (12 ep) | **76.71%** official Task 1 | [`dota_le90_1x_pkinet_v2_s.json`](../configs/oriented_rcnn/dota_le90_1x_pkinet_v2_s.json) | [`oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.json`](./oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.json) | [`oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.log`](./oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.log) |
+
+AP75 **51.88**, COCO mAP **47.70**. Level with ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). No score-0.05 `make eval-val`. In-train leaky val at score ≥ 0.3 was **79.61%**. Deploy `production.score_threshold` stays **0.55**. The 3× recipe is in the tree and has not been trained. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_pkinet_v2_s_dota_le90_1x/model_analysis.md).
+
 ### Oriented R-CNN Swin-T FPN
 
 | Slug | Recipe | mAP50 | Config | Final config | Final log |

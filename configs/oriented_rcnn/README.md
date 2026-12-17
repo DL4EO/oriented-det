@@ -159,7 +159,7 @@ Differences from the published setup:
 
 [`dota_le90_1x_pkinet_v2_s.json`](./dota_le90_1x_pkinet_v2_s.json) inherits the DOTA 1× recipe and swaps in PKINet-v2-S with the official v2 AdamW settings (lr 0.0001, weight decay 0.05, betas 0.9 / 0.999). Norm and bias decay stay at 1. Random rotate stays off, matching the official 30-epoch v2 config and this repo's ResNet-50 1× run.
 
-Run `runs/oriented_rcnn/20261205-050225` (`best_mAP_0.80.pth`, epoch 12) scores **76.71%** official DOTA-v1.0 Task 1 (AP75 **51.88**, COCO mAP **47.70**). ResNet-50 1× is **76.73%** (AP75 50.24, COCO mAP 46.59). AP50 is a tie; localization is ahead. In-train leaky val at score ≥ 0.30 was **79.61%**, 2.90 points above the hidden test. The published PKINet-v2-S number is **80.46%**, from a 36-epoch recipe with random rotate at batch 8. This 1× run does not claim that result.
+Run `runs/oriented_rcnn/20261205-050225` (`best_mAP_0.80.pth`, epoch 12) scores **76.71%** official DOTA-v1.0 Task 1 (AP75 **51.88**, COCO mAP **47.70**). ResNet-50 1× is **76.73%** (AP75 50.24, COCO mAP 46.59). AP50 is a tie; localization is ahead. In-train leaky val at score ≥ 0.30 was **79.61%**, 2.90 points above the hidden test. Hub slug: `oriented_rcnn_pkinet_v2_s_dota_le90_1x`. The published PKINet-v2-S number is **80.46%**, from a 36-epoch recipe with random rotate at batch 8. This 1× run does not claim that result.
 
 The recipe reads `pretrained/pkinet-v2-s_pretrain.pth.tar` from the repository root (PKINet-v2-S ImageNet, from the [PKINet model zoo](https://github.com/PKINet/PKINet)).
 
@@ -316,7 +316,7 @@ The method achieves state-of-the-art accuracy while maintaining competitive effi
 
 `dota_le90_1x_swin_t.json` (run `runs/oriented_rcnn/20261207-071854`, `best_mAP_0.82.pth`) reaches **77.53%** official Task 1 (AP75 50.67, COCO mAP 47.25). Leaky `make eval-val` is **81.66%** at score ≥ 0.05. Hub slug: `oriented_rcnn_swin_t_dota_le90_1x`; eval report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
 
-`dota_le90_1x_pkinet_v2_s.json` (run `runs/oriented_rcnn/20261205-050225`, `best_mAP_0.80.pth`) reaches **76.71%** official Task 1 (AP75 51.88, COCO mAP 47.70). In-train leaky val was **79.61%**. No Hub slug.
+`dota_le90_1x_pkinet_v2_s.json` (run `runs/oriented_rcnn/20261205-050225`, `best_mAP_0.80.pth`) reaches **76.71%** official Task 1 (AP75 51.88, COCO mAP 47.70). In-train leaky val was **79.61%**. Hub slug: `oriented_rcnn_pkinet_v2_s_dota_le90_1x`. There is no score-0.05 `make eval-val`.
 
 `dota_le90_3x.json` (36 epochs, LR milestones at 24 and 33, September retrain `20260911-102320` with the diagonal-flip θ fix) reaches **74.88%** official Task 1 (AP75 51.23, COCO mAP 46.91); leaky eval-val is **82.92%**. Hub slug: `oriented_rcnn_dota_le90_3x`; eval report: [`docs/eval-reports/oriented_rcnn_dota_le90_3x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_dota_le90_3x/model_analysis.md).
 
