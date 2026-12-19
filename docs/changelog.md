@@ -2,6 +2,22 @@
 
 All notable changes to OrientedDet will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **Deploy edge margin defaults to 0.** `production.ignore_margin_pixels` null no longer means `dataset.overlap / 2`. Unset keeps every detection. Recipes set the field to **0**. A positive value still drops centroids in the outer band.
+
+### Fixed
+
+- **Window-crop ground truth** — a `window_size` crop now drops every box whose center falls outside the window, on the training random crop and the validation center crop. The same rule applies to a native `resize_mode: crop`.
+
+### Added
+
+- **Swin-S + FPN** on the same Oriented R-CNN path as Swin-T. `backbone: swin_s` loads torchvision `Swin_S_Weights.IMAGENET1K_V1`. Channels stay 96 / 192 / 384 / 768. Stage 3 is 18 blocks and the drop-path peak is 0.3. Recipes: [`dota_le90_1x_swin_s.json`](../configs/oriented_rcnn/dota_le90_1x_swin_s.json) (Hub `oriented_rcnn_swin_s_dota_le90_1x`, official Task 1 **76.53%**, AP75 51.45, COCO mAP 47.74; leaky eval-val **82.11%**) and [`dota_le90_3x_swin_s.json`](../configs/oriented_rcnn/dota_le90_3x_swin_s.json) (not trained). Below Swin-T 1× **77.53%**. A full detector checkpoint skips the ImageNet download. Report: [`docs/eval-reports/oriented_rcnn_swin_s_dota_le90_1x/`](eval-reports/oriented_rcnn_swin_s_dota_le90_1x/model_analysis.md).
+- **Training window crop** — `preprocessing.window_size` is now also the training source crop for `fixed` and `crop`. A random crop of that size is bilinear-resized onto `target_size` (validation uses the center crop). `window_size` `[512, 512]` with `target_size` `[1024, 1024]` trains at 2× without a 2048 canvas. Inference already slid the same window. `pad` and `keep_ratio` still ignore it.
+- **`dataset.difficult_max_length_m`** — Airbus CSV load marks a box `difficult=1` when `max(width, height) * gsd_m` is at most that many metres. Pair it with `difficult_strategy: ignore`.
+
 ## [0.5.0] - 2026-12-09
 
 Swin-T Oriented R-CNN. Hub [`oriented_rcnn_swin_t_dota_le90_1x`](https://huggingface.co/dl4eo/oriented-det-pretrained) official DOTA v1.0 Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky eval-val is **81.66%** at score ≥ 0.05. Deploy `production.score_threshold` is **0.55**. Single-scale 1024 tiles. The 3× recipe is included and has not been trained. On the single-scale zoo, YOLO-OBB **77.80%** and RTMDet-S **77.60%** stay ahead. Swin-T is the leading FPN line.

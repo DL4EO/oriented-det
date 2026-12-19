@@ -100,6 +100,8 @@ def build_split_dataset(
             lookalike_labels=getattr(dataset_cfg, "lookalike_labels", None),
             map_labels=getattr(dataset_cfg, "map_labels", None),
             difficult_tags=getattr(dataset_cfg, "difficult_tags", None),
+            difficult_max_length_m=getattr(dataset_cfg, "difficult_max_length_m", None),
+            gsd_m=getattr(dataset_cfg, "gsd_m", None),
             filter_empty_gt=filter_empty_gt,
         )
 

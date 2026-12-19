@@ -342,8 +342,8 @@ def setup_backbone(
     """Setup backbone and return backbone module and output channels.
 
     Args:
-        backbone: Optional backbone module (if None, creates ResNet+FPN, PKINet-S+FPN for ``pkinet_s``, PKINet-v2-S+FPN for ``pkinet_v2_s``, or Swin-T+FPN for ``swin_t``)
-        backbone_name: Name of backbone to create ("resnet18", "resnet50", "pkinet_s", "pkinet_v2_s", "swin_t")
+        backbone: Optional backbone module (if None, creates ResNet+FPN, PKINet-S+FPN for ``pkinet_s``, PKINet-v2-S+FPN for ``pkinet_v2_s``, or Swin+FPN for ``swin_t`` / ``swin_s``)
+        backbone_name: Name of backbone to create ("resnet18", "resnet50", "pkinet_s", "pkinet_v2_s", "swin_t", "swin_s")
         pretrained_backbone: Whether to use pretrained backbone weights
         trainable_layers: Number of backbone layers to keep trainable
         returned_layers: ResNet stages for FPN (e.g. [2,3,4] for MMRotate C3–C5 only)
@@ -386,16 +386,16 @@ def setup_backbone(
                     pretrained=pretrained_backbone,
                     pretrained_path=pretrained_backbone_path,
                 )
-        elif backbone_name == "swin_t":
+        elif backbone_name in ("swin_t", "swin_s"):
             if frozen_stages is not None or int(trainable_layers) != 5:
                 raise ValueError(
-                    "swin_t trains every stage. "
+                    f"{backbone_name} trains every stage. "
                     f"Got frozen_stages={frozen_stages!r} and trainable_layers={trainable_layers!r}; "
                     "use frozen_stages null and trainable_layers 5."
                 )
             if returned_layers not in (None, [1, 2, 3, 4]):
                 raise ValueError(
-                    "swin_t FPN uses all four stages (returned_layers null or [1, 2, 3, 4]). "
+                    f"{backbone_name} FPN uses all four stages (returned_layers null or [1, 2, 3, 4]). "
                     f"Got {returned_layers!r}."
                 )
             from .backbones.swin import build_swin_fpn_backbone

@@ -91,6 +91,14 @@ AP75 **51.88**, COCO mAP **47.70**. Level with ResNet-50 1× **76.73%** (AP75 50
 
 AP75 **50.67**, COCO mAP **47.25**. Ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky `make eval-val` is **81.66%** at score ≥ 0.05 on all 7,669 val tiles. Deploy `production.score_threshold` is **0.55** (this sweep’s best F1 threshold 0.60 − 0.05). The 3× recipe is in the tree and has not been trained. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
 
+### Oriented R-CNN Swin-S FPN
+
+| Slug | Recipe | mAP50 | Config | Final config | Final log |
+|------|--------|-------|--------|--------------|-----------|
+| `oriented_rcnn_swin_s_dota_le90_1x` | 1× (12 ep) | **76.53%** official Task 1 | [`dota_le90_1x_swin_s.json`](../configs/oriented_rcnn/dota_le90_1x_swin_s.json) | [`oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.json`](./oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.json) | [`oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.log`](./oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.log) |
+
+AP75 **51.45**, COCO mAP **47.74**. Below Swin-T 1× **77.53%** (AP75 50.67, COCO mAP 47.25) and ResNet-50 1× **76.73%**. Leaky `make eval-val` is **82.11%** at score ≥ 0.05 on all 7,669 val tiles. Deploy `production.score_threshold` is **0.55** (this sweep’s best F1 threshold 0.60 − 0.05). The 3× recipe is in the tree and has not been trained. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_swin_s_dota_le90_1x/model_analysis.md).
+
 ### Rotated Faster R-CNN R50-FPN
 
 | Slug | Recipe | Official Task 1 | Config | Final config | Final log |

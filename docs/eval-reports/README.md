@@ -27,6 +27,7 @@ Each subdirectory is named after the manifest **slug** and is **tracked in git**
 |----------|----------------------------------|-----------------------|-----------------------------------|
 | `oriented_rcnn_pkinet_v2_s_dota_le90_1x` | **76.71%** | — | — |
 | `oriented_rcnn_swin_t_dota_le90_1x` | **77.53%** | 81.66% | `predictions/20261209_032727/` |
+| `oriented_rcnn_swin_s_dota_le90_1x` | **76.53%** | 82.11% | `predictions/20261218_175428/` |
 | `oriented_rcnn_dota_le90_1x` | **76.73%** | 77.66% | `predictions/20260910_033748/` |
 | `oriented_rcnn_dota_le90_3x` | **74.88%** | 82.92% | `predictions/20260917_093209/` |
 | `rotated_faster_rcnn_dota_le90_1x` | **74.42%** | 77.55% | `predictions/20260908_015217/` |

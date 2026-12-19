@@ -11,6 +11,10 @@ from oriented_det.data.airbus_playground import (
     generate_airbus_playground_csvs,
     resolve_playground_csv_filenames,
 )
+from oriented_det.train.utils import get_project_root
+
+# Default location of the dated CSV pair, relative to the project root.
+_DEFAULT_OUTPUT_DIR = Path("configs/_base_/datasets/playground")
 
 
 def parse_args() -> argparse.Namespace:
@@ -30,11 +34,23 @@ def parse_args() -> argparse.Namespace:
         help="Root export folder containing dataset_id subfolders.",
     )
     parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Directory for the CSV pair. Default: configs/_base_/datasets/playground "
+            "under the project root (ORIENTED_DET_PROJECT_ROOT, else the current directory). "
+            "A relative directory is resolved from that project root; an absolute directory "
+            "is used as given. Bare --annotations-file / --split-file names are placed here. "
+            "A filename that already includes a directory, or an absolute path, is used as given."
+        ),
+    )
+    parser.add_argument(
         "--annotations-file",
         type=str,
         default=None,
         help=(
-            "Output annotations CSV filename (relative to --data-root). "
+            "Output annotations CSV name. A bare filename is written under --output-dir. "
             "Default: paired dated name annotations_YYYYMMDD.csv (UTC), matching --split-file."
         ),
     )
@@ -43,7 +59,7 @@ def parse_args() -> argparse.Namespace:
         type=str,
         default=None,
         help=(
-            "Output split CSV filename (relative to --data-root). "
+            "Output split CSV name. A bare filename is written under --output-dir. "
             "Default: paired dated name split_YYYYMMDD.csv (UTC), matching --annotations-file."
         ),
     )
@@ -98,6 +114,32 @@ def _parse_map_args(entries: List[str]) -> Dict[str, str]:
     return mapping
 
 
+def _cli_csv_destination(output_dir: Path | None, name: str) -> str:
+    """Place a CLI CSV name in the default playground dir, ``--output-dir``, or an explicit path."""
+    path = Path(name)
+    if path.is_absolute():
+        return str(path)
+    if output_dir is None and path.parent != Path("."):
+        return path.as_posix()
+    directory = _DEFAULT_OUTPUT_DIR if output_dir is None else output_dir
+    destination = directory / path.name
+    if destination.is_absolute():
+        return str(destination)
+    # ``--output-dir .`` collapses to a bare filename; anchor it so it is not written under data_root.
+    if destination.parent == Path("."):
+        return str(get_project_root() / directory / path.name)
+    return destination.as_posix()
+
+
+def _config_csv_ref(path: Path) -> str:
+    """Path to paste into a training config: project-relative when possible."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(get_project_root()).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
 def _print_stats(stats: Dict[str, object]) -> None:
     print("\nDataset label statistics")
     print("-" * 40)
@@ -139,6 +181,8 @@ def main() -> None:
         args.annotations_file,
         args.split_file,
     )
+    annotations_file = _cli_csv_destination(args.output_dir, annotations_file)
+    split_file = _cli_csv_destination(args.output_dir, split_file)
     annotations_path, split_path, stats = generate_airbus_playground_csvs(
         args.data_root,
         annotations_file=annotations_file,
@@ -154,8 +198,8 @@ def main() -> None:
     print(f"Wrote split CSV: {split_path}")
     print(
         "Set in your training config: "
-        f"dataset.annotations_file={annotations_path.name!r}, "
-        f"dataset.split_file={split_path.name!r}"
+        f"dataset.annotations_file={_config_csv_ref(annotations_path)!r}, "
+        f"dataset.split_file={_config_csv_ref(split_path)!r}"
     )
     _print_stats(stats)
 

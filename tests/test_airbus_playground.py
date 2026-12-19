@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 from oriented_det.data.airbus_playground import (
     AirbusPlaygroundCSVDataset,
+    _resolve_csv_path,
     dated_playground_csv_filenames,
     detect_airbus_split_csv_format,
     generate_airbus_playground_csvs,
@@ -18,6 +19,33 @@ from oriented_det.data.airbus_playground import (
     timestamped_annotations_filename,
     timestamped_split_filename,
 )
+
+
+def test_resolve_csv_path_nested_relative_uses_project_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    project = tmp_path / "project"
+    data_root = tmp_path / "export"
+    elsewhere = tmp_path / "cwd"
+    project.mkdir()
+    data_root.mkdir()
+    elsewhere.mkdir()
+    monkeypatch.setenv("ORIENTED_DET_PROJECT_ROOT", str(project))
+    monkeypatch.chdir(elsewhere)
+
+    dated = _resolve_csv_path(
+        data_root,
+        "configs/_base_/datasets/playground/annotations_20261211.csv",
+    )
+    bare = _resolve_csv_path(data_root, "annotations.csv")
+
+    assert dated == (
+        project.resolve()
+        / "configs"
+        / "_base_"
+        / "datasets"
+        / "playground"
+        / "annotations_20261211.csv"
+    )
+    assert bare == data_root / "annotations.csv"
 
 
 def test_dated_playground_csv_filenames_use_matching_utc_stamp():
@@ -516,3 +544,58 @@ def test_generate_csv_writes_difficult_for_partially_hidden(tmp_path: Path):
     assert len(rows) == 1
     assert rows[0]["class_name"] == "car"
     assert rows[0]["difficult"] == "1"
+
+
+def test_loader_marks_boxes_at_or_under_length_cutoff_difficult(tmp_path: Path):
+    # Default box is 10×8 px. At 1.5 m/px the long side is 15 m, so 30 m ignores it.
+    _write_minimal_airbus_csv(tmp_path, class_name="ship")
+    ds = AirbusPlaygroundCSVDataset(
+        data_root=tmp_path,
+        split="train",
+        annotations_file="annotations.csv",
+        split_file="split.csv",
+        difficult_strategy="ignore",
+        difficult_max_length_m=30,
+        gsd_m=1.5,
+    )
+    assert ds[0].annotations[0].difficult == 1
+
+    # Exactly 20 px × 1.5 m = 30 m is still ignored. 40 px is 60 m and stays easy.
+    _write_minimal_airbus_csv(
+        tmp_path,
+        class_name="ship",
+        coords="0.000 0.000 20.000 0.000 20.000 4.000 0.000 4.000",
+    )
+    exact = AirbusPlaygroundCSVDataset(
+        data_root=tmp_path,
+        split="train",
+        annotations_file="annotations.csv",
+        split_file="split.csv",
+        difficult_max_length_m=30,
+        gsd_m=1.5,
+    )
+    assert exact[0].annotations[0].difficult == 1
+
+    _write_minimal_airbus_csv(
+        tmp_path,
+        class_name="ship",
+        coords="0.000 0.000 40.000 0.000 40.000 4.000 0.000 4.000",
+    )
+    long = AirbusPlaygroundCSVDataset(
+        data_root=tmp_path,
+        split="train",
+        annotations_file="annotations.csv",
+        split_file="split.csv",
+        difficult_max_length_m=30,
+        gsd_m=1.5,
+    )
+    assert long[0].annotations[0].difficult == 0
+
+    with pytest.raises(ValueError, match="gsd_m"):
+        AirbusPlaygroundCSVDataset(
+            data_root=tmp_path,
+            split="train",
+            annotations_file="annotations.csv",
+            split_file="split.csv",
+            difficult_max_length_m=30,
+        )

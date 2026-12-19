@@ -84,6 +84,9 @@ def _get_preprocessing_from_config(config: TrainingExperimentConfig):
         rotate_on = getattr(prep, "enable_random_rotate", False)
         rotate_prob = getattr(prep, "random_rotate_prob", 0.5)
         rotate_range = getattr(prep, "random_rotate_angle_range", 180.0)
+        from oriented_det.train.config import _window_size_pair
+
+        window_size = _window_size_pair(getattr(prep, "window_size", None))
     else:
         resize_mode = "fixed"
         resize_to = (1024, 1024)
@@ -96,6 +99,7 @@ def _get_preprocessing_from_config(config: TrainingExperimentConfig):
         rotate_on = False
         rotate_prob = 0.5
         rotate_range = 180.0
+        window_size = None
     return (
         resize_mode,
         resize_to,
@@ -109,6 +113,7 @@ def _get_preprocessing_from_config(config: TrainingExperimentConfig):
         rotate_on,
         rotate_prob,
         rotate_range,
+        window_size,
     )
 
 
@@ -371,6 +376,7 @@ def run_lr_finder(
         rotate_on,
         rotate_prob,
         rotate_range,
+        window_size,
     ) = _get_preprocessing_from_config(config)
 
     if config.enable_albumentation:
@@ -409,6 +415,7 @@ def run_lr_finder(
             normalize_std=norm_std,
             difficult_strategy=getattr(config.dataset, "difficult_strategy", "drop"),
             lookalike_labels=getattr(config.dataset, "lookalike_labels", None),
+            window_size=window_size,
         )
     else:
         collate_fn = create_collate_fn(
@@ -429,6 +436,7 @@ def run_lr_finder(
             normalize_std=norm_std,
             difficult_strategy=getattr(config.dataset, "difficult_strategy", "drop"),
             lookalike_labels=getattr(config.dataset, "lookalike_labels", None),
+            window_size=window_size,
         )
 
     train_loader = DataLoader(

@@ -883,13 +883,13 @@ def _detector_checkpoint_to_load(config) -> Optional[Path]:
     return checkpoint_path
 
 
-_IMAGENET_SKIP_ON_CHECKPOINT = frozenset({"pkinet_s", "pkinet_v2_s", "swin_t"})
+_IMAGENET_SKIP_ON_CHECKPOINT = frozenset({"pkinet_s", "pkinet_v2_s", "swin_t", "swin_s"})
 
 
 def _load_imagenet_on_fresh_start(config) -> bool:
     """False when a full detector checkpoint will replace every backbone weight.
 
-    PKINet reads a local ImageNet file. Swin-T downloads torchvision weights.
+    PKINet reads a local ImageNet file. Swin downloads torchvision weights.
     A missing checkpoint path, or a selective restore, still loads ImageNet.
     Other backbones keep ``pretrained_backbone`` as written.
     """
@@ -1940,12 +1940,16 @@ def main():
         resize_mode = getattr(prep, "resize_mode", "fixed")
         ts = getattr(prep, "target_size", [1024, 1024])
         resize_to = parse_canvas_size(resize_mode, ts)
+        from oriented_det.train.config import _window_size_pair
+
+        window_size = _window_size_pair(getattr(prep, "window_size", None))
         norm_mean = getattr(prep, "normalize_mean", None)
         norm_std = getattr(prep, "normalize_std", None)
         pad_div = getattr(prep, "pad_size_divisor", 32)
     else:
         resize_mode = "fixed"
         resize_to = (1024, 1024)
+        window_size = None
         norm_mean = norm_std = None
         pad_div = 32
 
@@ -1990,6 +1994,7 @@ def main():
         random_translate=float(
             getattr(prep, "random_translate", 0.0) if prep is not None else 0.0
         ),
+        window_size=window_size,
     )
 
     if config.enable_albumentation:
@@ -2052,6 +2057,15 @@ def main():
                 f"  - Training: no Albumentations augmentation (flips: {flip_msg} p={flip_p:g}; {rotate_msg})"
             )
 
+    if rank == 0 and window_size is not None and resize_mode in {"fixed", "crop"}:
+        window_h, window_w = window_size
+        target_h, target_w = resize_to
+        print(
+            f"  - Window crop: {window_h}×{window_w} source → {target_h}×{target_w} "
+            f"(scale {target_h / window_h:.2f}×, {target_w / window_w:.2f}×); "
+            "train random, val center"
+        )
+
     val_collate_fn = create_collate_fn(
         config.class_map,
         augmentation=None,
@@ -2068,6 +2082,7 @@ def main():
         difficult_strategy=getattr(config.dataset, "difficult_strategy", "drop"),
         lookalike_labels=getattr(config.dataset, "lookalike_labels", None),
         random_crop=False,
+        window_size=window_size,
     )
     if rank == 0:
         print("  - Validation: no augmentation")

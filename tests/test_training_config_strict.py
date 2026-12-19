@@ -20,6 +20,7 @@ from oriented_det.train.config import (
     TensorboardConfig,
     TrainingConfig,
     MODEL_SAVE_KEYS_BY_TYPE,
+    resolve_ignore_margin_pixels,
     resolve_inference_score_threshold,
     resolve_inference_sliding_window_overlap_pixels,
     resolve_preds_score_threshold,
@@ -81,6 +82,8 @@ def test_production_section_load_and_strict(tmp_path: Path):
     assert cfg.production.score_threshold == 0.35
     assert resolve_inference_score_threshold(cfg) == 0.35
     assert resolve_inference_sliding_window_overlap_pixels(cfg) == 192
+    assert cfg.production.ignore_margin_pixels is None
+    assert resolve_ignore_margin_pixels(cfg) == 0.0
     sc, pc, iou = effective_eval_metric_thresholds(cfg)
     assert sc == 0.1  # train-val uses evaluation only; production is deploy
     assert pc is None
@@ -598,6 +601,10 @@ def test_all_repo_json_configs_load():
             continue
         cfg = TrainingExperimentConfig.load(p)
         assert isinstance(cfg, TrainingExperimentConfig)
+        if "_base_" not in p.parts:
+            assert cfg.production is not None, p.name
+            assert cfg.production.ignore_margin_pixels == 0
+            assert resolve_ignore_margin_pixels(cfg) == 0.0
         if cfg.model is not None:
             # Rotated RetinaNet uses the same pre-NMS score field as R-CNN;
             # ensure it is a real attribute (regression: must not be dropped or alias-only).

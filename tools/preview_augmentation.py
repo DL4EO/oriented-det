@@ -189,6 +189,11 @@ def make_collate_fn(
     norm_std = getattr(prep, "normalize_std", None) if prep is not None else None
     rotate_prob = getattr(prep, "random_rotate_prob", 0.5) if prep is not None else 0.5
     rotate_range = getattr(prep, "random_rotate_angle_range", 180.0) if prep is not None else 180.0
+    from oriented_det.train.config import _window_size_pair
+
+    window_size = (
+        _window_size_pair(getattr(prep, "window_size", None)) if prep is not None else None
+    )
     return create_collate_fn(
         config.class_map,
         augmentation=augmentation,
@@ -207,6 +212,7 @@ def make_collate_fn(
         normalize_std=norm_std,
         difficult_strategy=getattr(config.dataset, "difficult_strategy", "drop"),
         lookalike_labels=getattr(config.dataset, "lookalike_labels", None),
+        window_size=window_size,
     )
 
 

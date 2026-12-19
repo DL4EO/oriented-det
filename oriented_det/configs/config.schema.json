@@ -107,7 +107,7 @@
         },
         "same_folder": { "type": "boolean", "default": false, "description": "If true, DOTA images and annotation .txt files are in the same directory (train_tiles_dir and val_tiles_dir). If false, expect train_tiles_dir/images and train_tiles_dir/labels (and same for val)." },
         "overlap": {
-          "description": "Overlap between adjacent tiles in pixels. 0 = none (e.g. DOTA bases); otherwise use a positive even value (e.g. 16 vehicles, 256 planes). Deploy uses an interior margin of overlap/2 px when production.ignore_margin_pixels is null; overlap 0 disables that margin.",
+          "description": "Overlap between adjacent tiles in pixels. 0 = none (e.g. DOTA bases); otherwise use a positive even value (e.g. 16 vehicles, 256 planes). Does not set the deploy edge margin.",
           "default": 16,
           "oneOf": [
             { "const": 0 },
@@ -148,6 +148,8 @@
           "description": "Exact Playground tags (e.g. \"Partially Hidden\") that set DOTA difficult=1 and are stripped from the semantic class_name at Airbus CSV load/generation. Not ignore_labels (drop) and not lookalike (hard negative). Use with difficult_strategy \"ignore\" for don't-care."
         },
         "difficult_strategy": { "type": "string", "enum": ["drop", "ignore", "keep"], "default": "drop", "description": "How to handle DOTA 'difficult' annotations: drop at read-time, ignore (MMRotate-style don't-care), or keep as normal GT." },
+        "difficult_max_length_m": { "type": ["number", "null"], "default": null, "description": "Airbus CSV load: mark a box difficult when its long side in metres is at most this value. Exactly the cutoff counts. Requires gsd_m. Pair with difficult_strategy \"ignore\" so those boxes are don't-care. Null disables the length rule." },
+        "gsd_m": { "type": ["number", "null"], "default": null, "description": "Ground sample distance in metres per pixel. Used with difficult_max_length_m. Length is max(width, height) times this value." },
         "filter_empty_gt": { "type": "boolean", "default": false, "description": "Drop samples with no ground truth after difficult_strategy, allowed_classes, and ignore_labels (MMRotate filter_empty_gt parity). Used for DOTA tiles, HRSC2016 images, and FAIR1M images. Default false keeps empty samples." },
         "max_train_samples": { "type": ["integer", "null"], "description": "Cap training samples (for overfitting sanity checks)." },
         "max_val_samples": { "type": ["integer", "null"], "description": "Cap validation samples." },
@@ -226,7 +228,7 @@
       },
       "additionalProperties": false,
       "properties": {
-        "backbone": { "type": "string", "default": "resnet50", "enum": ["resnet18", "resnet34", "resnet50", "resnet101", "pkinet_s", "pkinet_v2_s", "swin_t"], "description": "Backbone architecture. swin_t downloads torchvision ImageNet-1K weights and does not use pretrained_backbone_path." },
+        "backbone": { "type": "string", "default": "resnet50", "enum": ["resnet18", "resnet34", "resnet50", "resnet101", "pkinet_s", "pkinet_v2_s", "swin_t", "swin_s"], "description": "Backbone architecture. swin_t and swin_s download torchvision ImageNet-1K weights and do not use pretrained_backbone_path." },
         "pretrained_backbone": { "type": "boolean", "default": true, "description": "Load ImageNet pretrained weights for backbone." },
         "pretrained_backbone_path": { "type": ["string", "null"], "default": null, "description": "Local ImageNet checkpoint for backbones that do not download weights (pkinet_s, pkinet_v2_s). Required on a fresh start when pretrained_backbone is true." },
         "trainable_layers": { "type": "integer", "default": 5, "description": "Number of backbone layers to train. 5 = all layers." },
@@ -443,7 +445,7 @@
         "rpn_post_nms_top_n": { "type": ["integer", "null"], "default": null, "description": "When set, patches model.rpn_post_nms_top_n (two-stage)." },
         "rpn_nms_threshold": { "type": ["number", "null"], "default": null, "description": "When set, patches model.rpn_nms_threshold (two-stage proposal NMS)." },
         "overlap_pixels": { "type": ["integer", "null"], "default": null, "description": "Sliding-window overlap in pixels per axis; null = 200 (same default as oriented_det.runtime.inference)." },
-        "ignore_margin_pixels": { "type": ["number", "null"], "default": null, "description": "Interior margin (px): drop detections whose centroid lies in the outer band; null = dataset.overlap/2 (0 disables)." },
+        "ignore_margin_pixels": { "type": ["number", "null"], "default": 0, "description": "Interior margin (px): drop detections whose centroid lies in the outer band. Null or omitted = 0 (off)." },
         "use_first_image_canvas": { "type": ["boolean", "null"], "default": null, "description": "Deploy: expand square canvas from first image (fixed resize); null = false." },
         "stick_to_model_canvas": { "type": ["boolean", "null"], "default": null, "description": "Deploy: always use config target_size; null = true." }
       }
@@ -519,7 +521,7 @@
       "properties": {
         "resize_mode": { "type": "string", "default": "fixed", "description": "\"fixed\" = stretch to (H,W); \"pad\" = uniform scale so longer edge equals max(H,W) then zero-pad to target_size; \"keep_ratio\" = same scale without square pad (then pad_size_divisor; MMRotate RResize+Pad); \"crop\" = native-res crop/pad to (H,W)." },
         "target_size": { "type": "array", "items": { "type": "integer" }, "minItems": 1, "maxItems": 2, "description": "[H, W] canvas for fixed/pad/crop, or [size] for square canvas (pad/crop). The tensor the network receives." },
-        "window_size": { "type": ["array", "null"], "items": { "type": "integer" }, "minItems": 1, "maxItems": 2, "default": null, "description": "Optional sliding-window slice [H, W] in source pixels for fixed/crop inference. The network still receives target_size; each slice is bilinear-resized onto that canvas. Per-axis scale is target_size / window_size. Null keeps the slice equal to target_size and does not resize crops. pad and keep_ratio ignore this field." },
+        "window_size": { "type": ["array", "null"], "items": { "type": "integer" }, "minItems": 1, "maxItems": 2, "default": null, "description": "Optional source crop [H, W] for fixed/crop. The network still receives target_size. Training randomly crops this window and bilinear-resizes it onto target_size; validation center-crops. Inference slides the same window. Per-axis scale is target_size / window_size (512 onto 1024 is 2x). Null keeps training on the whole image and does not resize inference crops. pad and keep_ratio ignore this field." },
         "normalize_mean": { "type": "array", "items": { "type": "number" }, "description": "RGB mean for normalization ([0,1] scale). Default: MMDetection-style." },
         "normalize_std": { "type": "array", "items": { "type": "number" }, "description": "RGB std for normalization ([0,1] scale)." },
         "pad_size_divisor": { "type": "integer", "default": 32, "description": "Pad image to multiple of this (training)." },

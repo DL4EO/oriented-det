@@ -19,7 +19,7 @@ from oriented_det.data.mosaic import (
     resize_long_side,
 )
 from oriented_det.data.rotates import apply_random_train_rotate
-from oriented_det.data.preprocessing import apply_spatial_preprocess
+from oriented_det.data.preprocessing import apply_spatial_preprocess, apply_window_upsample
 from oriented_det.data.scale_translate import sample_scale_translate, warp_boxes, warp_image
 from oriented_det.geometry.rbox import normalize_le90
 
@@ -117,6 +117,7 @@ class _CollateFn:
         mosaic_total_epochs: int = 0,
         random_scale: float = 0.0,
         random_translate: float = 0.0,
+        window_size: Optional[tuple[int, int]] = None,
     ):
         self.class_map = class_map
         self.augmentation = augmentation
@@ -164,6 +165,11 @@ class _CollateFn:
         self.difficult_strategy = ds
         self.lookalike_labels = resolve_lookalike_label_set(lookalike_labels)
         self.random_crop = random_crop
+        self.window_size = None
+        if window_size is not None and self.resize_mode in {"fixed", "crop"}:
+            window_h, window_w = int(window_size[0]), int(window_size[1])
+            if window_h > 0 and window_w > 0:
+                self.window_size = (window_h, window_w)
 
     def mosaic_is_enabled(self) -> bool:
         return bool(self.enable_mosaic and self._mosaic_runtime_enabled)
@@ -207,22 +213,47 @@ class _CollateFn:
                         max(int(target_h), int(target_w)),
                     )
                 else:
-                    spatial = apply_spatial_preprocess(
-                        pil_image,
-                        raw_rboxes,
-                        self.resize_mode,
-                        self.resize_to,
-                        random_crop=self.random_crop and self.resize_mode == "crop",
-                    )
+                    if self.window_size is not None:
+                        spatial = apply_window_upsample(
+                            pil_image,
+                            raw_rboxes,
+                            self.window_size,
+                            self.resize_to,
+                            random_crop=self.random_crop,
+                        )
+                    else:
+                        spatial = apply_spatial_preprocess(
+                            pil_image,
+                            raw_rboxes,
+                            self.resize_mode,
+                            self.resize_to,
+                            random_crop=self.random_crop and self.resize_mode == "crop",
+                        )
                     pil_image = spatial.image
                     scaled_rbox_list = spatial.rboxes
+
+                annotations = list(sample.annotations)
+                if spatial is not None and spatial.kept_indices is not None:
+                    annotations = [annotations[index] for index in spatial.kept_indices]
+                elif (not use_long_side) and self.resize_mode == "crop":
+                    # Native crop shifts every box and used to keep the ones
+                    # whose center left the window. Drop those, same as the
+                    # window-upsample path.
+                    canvas_w, canvas_h = pil_image.size
+                    paired = [
+                        (ann, rb)
+                        for ann, rb in zip(annotations, scaled_rbox_list)
+                        if 0.0 < rb.cx < canvas_w and 0.0 < rb.cy < canvas_h
+                    ]
+                    annotations = [ann for ann, _ in paired]
+                    scaled_rbox_list = [rb for _, rb in paired]
 
                 rboxes = []
                 labels = []
                 rboxes_ignore = []
                 labels_ignore = []
                 rboxes_lookalike = []
-                for ann, scaled_rbox in zip(sample.annotations, scaled_rbox_list):
+                for ann, scaled_rbox in zip(annotations, scaled_rbox_list):
                     nrb = normalize_le90(scaled_rbox)
                     if ann.class_name in self.lookalike_labels:
                         rboxes_lookalike.append(nrb)
@@ -494,6 +525,7 @@ def create_collate_fn(
     mosaic_total_epochs: int = 0,
     random_scale: float = 0.0,
     random_translate: float = 0.0,
+    window_size: Optional[tuple[int, int]] = None,
 ) -> Callable:
     """Create a collate function with consistent class mapping and optional augmentation.
     
@@ -509,6 +541,10 @@ def create_collate_fn(
             ``keep_ratio`` (uniform scale, no square pad; then ``pad_size_divisor``), or
             ``crop`` (native-res crop/pad to canvas).
         resize_to: Target canvas (height, width). MMRotate DOTA baseline uses 1024x1024.
+        window_size: Optional source crop (height, width) for ``fixed`` and ``crop``.
+            A crop of this size is bilinear-resized onto ``resize_to``. ``random_crop``
+            picks the origin (validation passes False for a center crop). A box whose
+            center falls outside the window is dropped. ``pad`` and ``keep_ratio`` ignore it.
         pad_size_divisor: Per-image pad to a multiple of this divisor, then
             bottom-right pad the batch to a shared H×W (needed for ``keep_ratio``).
         enable_train_flip: If True, apply random train flips (deprecated: use enable_flip_horizontal/vertical).
@@ -561,6 +597,7 @@ def create_collate_fn(
         mosaic_total_epochs=mosaic_total_epochs,
         random_scale=random_scale,
         random_translate=random_translate,
+        window_size=window_size,
     )
 
 

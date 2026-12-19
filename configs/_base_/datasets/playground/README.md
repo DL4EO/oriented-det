@@ -11,4 +11,4 @@ Paste the paths the tool prints into the training config:
 "split_file": "configs/_base_/datasets/playground/split_YYYYMMDD.csv"
 ```
 
-A path that includes a directory is resolved from the project root (`ORIENTED_DET_PROJECT_ROOT`, else the current working directory). A bare filename is still resolved under `dataset.data_root`. Pass `--output-dir` to write the CSVs somewhere else.
+An absolute path is used as given. A path that includes a directory is resolved from the project root (`ORIENTED_DET_PROJECT_ROOT`, else the current working directory). A bare filename (`annotations.csv`, `split.csv`, `annotations_YYYYMMDD.csv`) is still resolved under `dataset.data_root`. Pass `--output-dir` to write the CSVs somewhere else.

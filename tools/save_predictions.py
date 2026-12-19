@@ -136,15 +136,11 @@ def _resolve_metrics_margin_pixels(
     overlap_pixels: int,
     preprocessing: Dict[str, Any],
 ) -> int:
-    """Resolve a deploy-style margin (pixels). Default is overlap/2."""
-    if margin_pixels is not None:
-        return max(0, int(margin_pixels))
-    if overlap_ratio is not None:
-        ts = preprocessing.get("target_size", [1024, 1024])
-        th, tw = (int(ts[0]), int(ts[1])) if isinstance(ts, (list, tuple)) else (1024, 1024)
-        overlap_px = int(round(min(th, tw) * float(overlap_ratio)))
-        return max(0, overlap_px // 2)
-    return max(0, int(overlap_pixels) // 2)
+    """Deploy-style edge margin in pixels. Unset means 0 (keep every box)."""
+    del overlap_ratio, overlap_pixels, preprocessing
+    if margin_pixels is None:
+        return 0
+    return max(0, int(margin_pixels))
 
 
 def _map_metric_label(iou_thr: float) -> str:

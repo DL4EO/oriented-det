@@ -25,6 +25,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from oriented_det.train.config import (
     get_preprocessing_params,
+    resolve_ignore_margin_pixels,
     resolve_inference_score_threshold,
     resolve_inference_sliding_window_overlap_pixels,
     resolve_output_classes,
@@ -294,17 +295,13 @@ class InferenceEngine:
             )
 
     def _apply_deploy_margin_from_config(self, cfg) -> None:
-        """production.ignore_margin_pixels when set, else dataset.overlap/2 (0 = off)."""
+        """production.ignore_margin_pixels when set, else 0 (filter off)."""
         ds = getattr(cfg, "dataset", None)
         overlap = int(getattr(ds, "overlap", 128)) if ds is not None else 128
         if overlap % 2 != 0:
             logger.warning("dataset.overlap should be even; got %s", overlap)
         self._dataset_overlap_px = overlap
-        inf = getattr(cfg, "production", None)
-        if inf is not None and getattr(inf, "ignore_margin_pixels", None) is not None:
-            self._margin_px = float(inf.ignore_margin_pixels)
-        else:
-            self._margin_px = overlap / 2.0
+        self._margin_px = resolve_ignore_margin_pixels(cfg)
 
     def predict(self, images, resolution, version=0):
         if len(images.size()) != 4:

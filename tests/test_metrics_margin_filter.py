@@ -3,6 +3,7 @@
 from oriented_det.geometry import RBox
 from tools.save_predictions import (  # metrics helpers stay in save_predictions CLI module
     _eval_val_metrics_margin_pixels,
+    _resolve_metrics_margin_pixels,
     _rbox_centroid_in_tile_interior,
 )
 
@@ -29,3 +30,9 @@ def test_eval_val_metrics_margin_defaults_to_zero():
     assert _eval_val_metrics_margin_pixels(0) == 0
     assert _eval_val_metrics_margin_pixels(100) == 100
     assert _eval_val_metrics_margin_pixels(-5) == 0
+
+
+def test_deploy_style_margin_defaults_to_zero():
+    assert _resolve_metrics_margin_pixels(None, 0.25, 200, {"target_size": [1024, 1024]}) == 0
+    assert _resolve_metrics_margin_pixels(0, None, 200, {}) == 0
+    assert _resolve_metrics_margin_pixels(64, None, 200, {}) == 64

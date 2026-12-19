@@ -270,7 +270,7 @@ class DatasetConfig:
     test_tiles_dir: Optional[Path] = None
     test_tiles_dirs: Optional[List[Path]] = None
     same_folder: bool = False  # If True (DOTA), images and labels are in the same directory as train_tiles_dir/val_tiles_dir
-    overlap: int = 16  # Tile overlap in pixels (even); deploy uses margin = overlap/2 when production.ignore_margin_pixels is null
+    overlap: int = 16  # Tile overlap in pixels (even). Does not set the deploy edge margin.
     annotations_file: Optional[Path] = None
     split_file: Optional[Path] = None
     # Airbus Playground split.csv: integer fold id used as validation (default 0). Ignored for
@@ -293,6 +293,11 @@ class DatasetConfig:
     # - "ignore": keep difficult objects but route them into ignore targets (MMRotate/MMDet-style)
     # - "keep": treat difficult objects as normal GT
     difficult_strategy: str = "drop"
+    # When both are set, a box whose long side (pixels × gsd_m) is at most this
+    # many metres is marked difficult=1 at Airbus CSV load. Exactly the cutoff
+    # counts. Pair with difficult_strategy "ignore" so those boxes are don't-care.
+    difficult_max_length_m: Optional[float] = None
+    gsd_m: Optional[float] = None
     # Drop tiles with no GT after difficult_strategy / allowed_classes / ignore_labels (MMRotate parity).
     filter_empty_gt: bool = False
     max_train_samples: Optional[int] = None
@@ -430,7 +435,7 @@ class ModelConfig:
     backbone: str = "resnet50"
     pretrained_backbone: bool = True
     # Local ImageNet file for backbones that do not download weights (PKINet-S, PKINet-v2-S).
-    # swin_t downloads torchvision weights and leaves this unset.
+    # swin_t and swin_s download torchvision weights and leave this unset.
     pretrained_backbone_path: Optional[str] = None
     trainable_layers: int = 5
     frozen_stages: Optional[int] = None
@@ -933,7 +938,7 @@ class ProductionConfig:
     rpn_nms_threshold: Optional[float] = None
     # Sliding-window overlap along each axis (pixels). None = 200 (same default as oriented_det.runtime.inference).
     overlap_pixels: Optional[int] = None
-    # Interior margin (px): drop detections whose centroid lies in the outer band. None = dataset.overlap/2 (0 = off).
+    # Interior margin (px): drop detections whose centroid lies in the outer band. None = 0 (off).
     ignore_margin_pixels: Optional[float] = None
     # Deploy: expand square canvas from first image (fixed resize). None = false.
     use_first_image_canvas: Optional[bool] = None
@@ -952,6 +957,17 @@ def resolve_inference_sliding_window_overlap_pixels(config: "TrainingExperimentC
     if inf is not None and getattr(inf, "overlap_pixels", None) is not None:
         return max(0, int(inf.overlap_pixels))
     return 200
+
+
+def resolve_ignore_margin_pixels(config: "TrainingExperimentConfig") -> float:
+    """Full-image edge margin in pixels for deploy.
+
+    ``production.ignore_margin_pixels`` when set. Otherwise **0** (keep every box).
+    """
+    inf = getattr(config, "production", None)
+    if inf is not None and getattr(inf, "ignore_margin_pixels", None) is not None:
+        return max(0.0, float(inf.ignore_margin_pixels))
+    return 0.0
 
 
 def resolve_inference_score_threshold(config: "TrainingExperimentConfig") -> float:
@@ -1243,14 +1259,16 @@ class PreprocessingConfig:
     target_size), ``keep_ratio`` (scale by large edge; then ``pad_size_divisor``, MMRotate
     style), or ``crop`` (native-res crop/pad to target_size).
 
-    window_size: optional ``[H, W]`` sliding-window slice in source pixels. The network
-    still receives ``target_size``. Null (default) keeps the slice equal to ``target_size``
-    and does not resize crops. ``pad`` and ``keep_ratio`` ignore it. Per-axis scale is
-    ``target_size / window_size``.
+    window_size: optional ``[H, W]`` source crop for ``fixed`` and ``crop``. The network
+    still receives ``target_size``. Training takes a random crop of this size and
+    bilinear-resizes it onto ``target_size``; validation uses the center crop.
+    Inference slides the same window. Per-axis scale is ``target_size / window_size``
+    (512 onto 1024 is 2×). Null keeps training on the whole image and does not
+    resize inference crops. ``pad`` and ``keep_ratio`` ignore it.
     """
     resize_mode: str = "fixed"
     target_size: Any = field(default_factory=lambda: [1024, 1024])
-    # Source-pixel sliding-window slice. Null: slice stays target_size (no crop resize).
+    # Source-pixel crop. Null: training sees the whole image; inference slice is target_size.
     window_size: Optional[List[int]] = None
     normalize_mean: List[float] = field(default_factory=lambda: list(PREPROCESSING_DEFAULT_MEAN))
     normalize_std: List[float] = field(default_factory=lambda: list(PREPROCESSING_DEFAULT_STD))
@@ -1590,6 +1608,12 @@ class TrainingExperimentConfig:
                 "routing token (excluded from class_map)."
             )
             print(f"  difficult_strategy: {getattr(self.dataset, 'difficult_strategy', 'drop')}")
+            if getattr(self.dataset, "difficult_max_length_m", None) is not None:
+                print(
+                    "  Difficult when length <= "
+                    f"{self.dataset.difficult_max_length_m} m "
+                    f"(gsd {self.dataset.gsd_m} m/px)"
+                )
             print(f"  filter_empty_gt: {getattr(self.dataset, 'filter_empty_gt', False)}")
             print(f"  drop_easy_empty_tiles: {getattr(self.dataset, 'drop_easy_empty_tiles', False)}")
             print(

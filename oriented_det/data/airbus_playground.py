@@ -21,6 +21,8 @@ from tqdm import tqdm
 
 from oriented_det.utils.progress import tqdm_progress_stream
 
+from oriented_det.geometry.rbox import RBox
+
 from .dota import DOTAAnnotation, DOTASample
 
 
@@ -42,10 +44,21 @@ def _require_pillow() -> None:
 
 
 def _resolve_csv_path(data_root: Path, path_or_name: str | Path) -> Path:
+    """Resolve an annotations or split CSV path.
+
+    An absolute path is used as given. A bare filename (``annotations.csv``,
+    ``split.csv``, ``annotations_YYYYMMDD.csv``) stays under ``data_root``.
+    A relative path that includes a directory is resolved from the project
+    root (``ORIENTED_DET_PROJECT_ROOT`` if set, otherwise the current directory).
+    """
     path = Path(path_or_name)
     if path.is_absolute():
         return path
-    return data_root / path
+    if path.parent == Path("."):
+        return data_root / path
+    from oriented_det.train.utils import get_project_root
+
+    return (get_project_root() / path).resolve()
 
 
 _DATED_PLAYGROUND_CSV_RE = re.compile(r"^(annotations|split)_(\d{8})\.csv$")
@@ -129,6 +142,36 @@ def _normalize_dota_coords(coords: Sequence[float]) -> str:
 def _split_playground_tags(class_name: str) -> List[str]:
     """Split a Playground concatenated class_name on commas into stripped tags."""
     return [p.strip() for p in str(class_name).split(",") if p.strip()]
+
+
+def mark_difficult_if_short(
+    difficult: int,
+    rbox: RBox,
+    *,
+    max_length_m: Optional[float],
+    gsd_m: Optional[float],
+) -> int:
+    """Set difficult=1 when the box long side is at most ``max_length_m``.
+
+    Length is ``max(width, height)`` in pixels times ``gsd_m`` (metres per pixel).
+    A box of exactly ``max_length_m`` is difficult. ``None`` leaves ``difficult``
+    unchanged. An existing difficult flag stays set.
+    """
+    if max_length_m is None:
+        return int(difficult)
+    if gsd_m is None or float(gsd_m) <= 0:
+        raise ValueError(
+            "dataset.gsd_m must be positive when difficult_max_length_m is set, "
+            f"got {gsd_m!r}"
+        )
+    if float(max_length_m) <= 0:
+        raise ValueError(
+            f"difficult_max_length_m must be positive, got {max_length_m!r}"
+        )
+    length_m = max(float(rbox.width), float(rbox.height)) * float(gsd_m)
+    if length_m <= float(max_length_m):
+        return 1
+    return int(difficult)
 
 
 def apply_airbus_difficult_tags(
@@ -344,6 +387,10 @@ def generate_airbus_playground_csvs(
 
     When ``difficult_tags`` is set (e.g. ``["Partially Hidden"]``), matching tags are stripped
     from ``class_name`` and the CSV ``difficult`` column is set to 1.
+
+    ``annotations_file`` and ``split_file`` use the same rules as the loader: a bare
+    filename is written under ``data_root``; a relative path that includes a directory
+    is written under the project root; an absolute path is used as given.
     """
     if num_splits < 2:
         raise ValueError("num_splits must be at least 2.")
@@ -488,6 +535,8 @@ class AirbusPlaygroundCSVDataset:
         lookalike_labels: Optional[Sequence[str]] = None,
         map_labels: Optional[Dict[str, str]] = None,
         difficult_tags: Optional[Sequence[str]] = None,
+        difficult_max_length_m: Optional[float] = None,
+        gsd_m: Optional[float] = None,
         filter_empty_gt: bool = False,
     ):
         from .lookalike import resolve_lookalike_label_set
@@ -517,6 +566,18 @@ class AirbusPlaygroundCSVDataset:
         self.ignore_labels -= self._lookalike_set
         self.map_labels = dict(map_labels or {})
         self.difficult_tags = [str(t).strip() for t in (difficult_tags or []) if str(t).strip()]
+        self.difficult_max_length_m = (
+            None if difficult_max_length_m is None else float(difficult_max_length_m)
+        )
+        self.gsd_m = None if gsd_m is None else float(gsd_m)
+        if self.difficult_max_length_m is not None and (
+            self.gsd_m is None or self.gsd_m <= 0 or self.difficult_max_length_m <= 0
+        ):
+            raise ValueError(
+                "difficult_max_length_m and gsd_m must both be positive when a length "
+                f"cutoff is set, got difficult_max_length_m={difficult_max_length_m!r} "
+                f"gsd_m={gsd_m!r}"
+            )
         self.filter_empty_gt = bool(filter_empty_gt)
 
         self.annotations_path = _resolve_csv_path(self.data_root, annotations_file)
@@ -642,6 +703,17 @@ class AirbusPlaygroundCSVDataset:
                     if len(coord_vals) != 8:
                         raise ValueError(f"expected 8 floats, got {len(coord_vals)}")
                     ann = DOTAAnnotation.from_corners(coord_vals, class_name, difficult)
+                    ann = DOTAAnnotation(
+                        class_name=ann.class_name,
+                        difficult=mark_difficult_if_short(
+                            ann.difficult,
+                            ann.rbox,
+                            max_length_m=self.difficult_max_length_m,
+                            gsd_m=self.gsd_m,
+                        ),
+                        polygon=ann.polygon,
+                        rbox=ann.rbox,
+                    )
                 except Exception as exc:
                     raise ValueError(
                         f"Failed to parse annotation for tile {tile_relpath!r} "
@@ -731,6 +803,7 @@ __all__ = [
     "timestamped_annotations_filename",
     "timestamped_split_filename",
     "apply_airbus_difficult_tags",
+    "mark_difficult_if_short",
     "AirbusPlaygroundCSVDataset",
     "format_airbus_empty_gt_filter_log",
 ]

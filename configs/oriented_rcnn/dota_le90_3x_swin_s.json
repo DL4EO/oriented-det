@@ -1,0 +1,6 @@
+{
+  "_base_": ["dota_le90_3x_swin_t.json"],
+  "model": {
+    "backbone": "swin_s"
+  }
+}

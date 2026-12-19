@@ -13,12 +13,15 @@ Modes (``resize_mode`` in config):
   when it is too large (center crop when ``random_crop=False``); aspect ratio is always
   preserved because pixels are never resampled.
 
-``preprocessing.window_size`` (H, W), when set, is the inference sliding-window slice
-in source pixels for ``fixed`` and ``crop``. The network still sees ``target_size``:
-each slice, including any zero pad already in that slice, is stretched with the same
-bilinear resize as ``fixed``. Per-axis scale is ``target_size / window_size``. Null
-leaves the slice equal to ``target_size`` and does not resize crops. ``pad`` and
-``keep_ratio`` ignore ``window_size`` and keep the whole-image scale path.
+``preprocessing.window_size`` (H, W), when set, is a source-pixel crop for ``fixed``
+and ``crop``. The network still sees ``target_size``. Training takes a random crop
+of that size and bilinear-resizes it onto ``target_size``; validation uses the
+center crop. A box whose center falls outside that window is dropped (the same
+rule as a rotate that carries a center off the canvas). Inference slides the same
+window and resizes each slice the same way. Per-axis scale is
+``target_size / window_size`` (512 onto 1024 is 2×). Null leaves training on the
+whole image and does not resize inference crops. ``pad`` and ``keep_ratio`` ignore
+``window_size`` and keep the whole-image scale path.
 """
 
 from __future__ import annotations
@@ -61,6 +64,9 @@ class SpatialPreprocessResult:
     image: Image.Image
     rboxes: List[RBox]
     meta: SpatialPreprocessMeta
+    # Indexes into the input box list, in the same order as ``rboxes``.
+    # None means every input box is still present.
+    kept_indices: Optional[List[int]] = None
 
 
 def parse_canvas_size(mode: str, target_size: TargetSize) -> Tuple[int, int]:
@@ -257,6 +263,57 @@ def apply_fixed_mode(
     return SpatialPreprocessResult(image=image, rboxes=out_boxes, meta=meta)
 
 
+def _center_inside_canvas(rb: RBox, width: float, height: float) -> bool:
+    """True when the box center lies strictly inside the canvas."""
+    return 0.0 < float(rb.cx) < width and 0.0 < float(rb.cy) < height
+
+
+def apply_window_upsample(
+    image: Image.Image,
+    rboxes: Sequence[RBox],
+    window_size: TargetSize,
+    target_size: TargetSize,
+    *,
+    random_crop: bool = True,
+) -> SpatialPreprocessResult:
+    """Crop ``window_size`` source pixels, then bilinear-resize onto ``target_size``.
+
+    ``random_crop`` picks the window origin. Otherwise the window is centered.
+    A source edge shorter than the window is padded (value 114) before the resize.
+    Box scale per axis is ``target_size / window_size``. A box whose center falls
+    outside the window is dropped; ``kept_indices`` names the input boxes that remain.
+    """
+    window_h, window_w = parse_canvas_size("fixed", window_size)
+    if window_h <= 0 or window_w <= 0:
+        raise ValueError(f"window_size must be positive, got {(window_h, window_w)}")
+    cropped = apply_crop_mode(image, rboxes, (window_h, window_w), random_crop=random_crop)
+    resized = apply_fixed_mode(cropped.image, cropped.rboxes, target_size)
+    out_w, out_h = resized.image.size
+    kept_boxes: List[RBox] = []
+    kept_indices: List[int] = []
+    for index, rb in enumerate(resized.rboxes):
+        if _center_inside_canvas(rb, out_w, out_h):
+            kept_boxes.append(rb)
+            kept_indices.append(index)
+    meta = SpatialPreprocessMeta(
+        mode="fixed",
+        orig_size=cropped.meta.orig_size,
+        canvas_size=resized.meta.canvas_size,
+        scale_x=resized.meta.scale_x,
+        scale_y=resized.meta.scale_y,
+        crop_left=cropped.meta.crop_left,
+        crop_top=cropped.meta.crop_top,
+        pad_left=cropped.meta.pad_left,
+        pad_top=cropped.meta.pad_top,
+    )
+    return SpatialPreprocessResult(
+        image=resized.image,
+        rboxes=kept_boxes,
+        meta=meta,
+        kept_indices=kept_indices,
+    )
+
+
 def apply_spatial_preprocess(
     image: Image.Image,
     rboxes: Sequence[RBox],
@@ -297,9 +354,9 @@ def remap_detections_to_original(
             cx = r.cx - meta.pad_left + meta.crop_left
             cy = r.cy - meta.pad_top + meta.crop_top
             rw, rh = r.width, r.height
-        else:  # fixed
-            cx = r.cx / max(meta.scale_x, 1e-8)
-            cy = r.cy / max(meta.scale_y, 1e-8)
+        else:  # fixed, including a window crop then resize
+            cx = r.cx / max(meta.scale_x, 1e-8) - meta.pad_left + meta.crop_left
+            cy = r.cy / max(meta.scale_y, 1e-8) - meta.pad_top + meta.crop_top
             rw = r.width / max(meta.scale_x, 1e-8)
             rh = r.height / max(meta.scale_y, 1e-8)
         out.append({
@@ -400,6 +457,7 @@ __all__ = [
     "apply_keep_ratio_mode",
     "apply_pad_mode",
     "apply_spatial_preprocess",
+    "apply_window_upsample",
     "build_spatial_meta_from_dims",
     "get_model_canvas_size",
     "large_edge_from_target",

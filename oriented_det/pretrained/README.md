@@ -12,6 +12,7 @@ Use manifest **slugs** (not mAP numbers) with `hf://` and the CLI:
 
 - `oriented_rcnn_dota_le90_1x`
 - `oriented_rcnn_swin_t_dota_le90_1x`
+- `oriented_rcnn_swin_s_dota_le90_1x`
 - `oriented_rcnn_pkinet_v2_s_dota_le90_1x`
 - `oriented_rcnn_dota_le90_3x`
 - `oriented_rcnn_hrsc2016_le90_3x`
