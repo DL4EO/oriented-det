@@ -80,8 +80,11 @@ Environment overrides: see [oriented_det/pretrained/README.md](../oriented_det/p
 | Slug | Recipe | mAP50 | Config | Final config | Final log |
 |------|--------|-------|--------|--------------|-----------|
 | `oriented_rcnn_pkinet_v2_s_dota_le90_1x` | 1× (12 ep) | **76.71%** official Task 1 | [`dota_le90_1x_pkinet_v2_s.json`](../configs/oriented_rcnn/dota_le90_1x_pkinet_v2_s.json) | [`oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.json`](./oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.json) | [`oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.log`](./oriented_rcnn_pkinet_v2_s_fpn_dota_le90_1x-65b84229.log) |
+| `oriented_rcnn_pkinet_v2_s_dota_le90_3x` | 3× (36 ep) | **78.52%** official Task 1 | [`dota_le90_3x_pkinet_v2_s.json`](../configs/oriented_rcnn/dota_le90_3x_pkinet_v2_s.json) | [`oriented_rcnn_pkinet_v2_s_fpn_dota_le90_3x-08257642.json`](./oriented_rcnn_pkinet_v2_s_fpn_dota_le90_3x-08257642.json) | [`oriented_rcnn_pkinet_v2_s_fpn_dota_le90_3x-08257642.log`](./oriented_rcnn_pkinet_v2_s_fpn_dota_le90_3x-08257642.log) |
 
-AP75 **51.88**, COCO mAP **47.70**. Level with ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). No score-0.05 `make eval-val`. In-train leaky val at score ≥ 0.3 was **79.61%**. Deploy `production.score_threshold` stays **0.55**. The 3× recipe is in the tree and has not been trained. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_pkinet_v2_s_dota_le90_1x/model_analysis.md).
+1× AP75 **51.88**, COCO mAP **47.70**. Level with ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). No score-0.05 `make eval-val`. In-train leaky val at score ≥ 0.3 was **79.61%**. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_pkinet_v2_s_dota_le90_1x/model_analysis.md).
+
+3× Hub weights are the final epoch-36 checkpoint. AP75 **55.96**, COCO mAP **50.41**. Ahead of PKINet-v2-S 1× **76.71%** and of the previous single-scale zoo top, YOLO-OBB **77.80%**. No score-0.05 `make eval-val` on these published weights. In-train leaky val at score ≥ 0.3 was **84.30%**. The authors' published number is **80.46%**. Deploy `production.score_threshold` stays **0.55**. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_pkinet_v2_s_dota_le90_3x/model_analysis.md).
 
 ### Oriented R-CNN Swin-T FPN
 

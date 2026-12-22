@@ -1180,8 +1180,10 @@ def save_training_config(config: Dict[str, Any], path: str | Path) -> None:
 class WarmupScheduler:
     """Learning rate scheduler with warmup that wraps a base scheduler.
     
-    During warmup, the learning rate increases linearly from 0 to the base learning rate.
-    Groups tagged ``name == "bias"`` start at ``warmup_bias_lr`` when that value is set.
+    During warmup, the learning rate increases linearly from
+    ``warmup_start_factor * base_lr`` to the base learning rate. The default
+    factor is 0. Groups tagged ``name == "bias"`` start at ``warmup_bias_lr``
+    when that value is set.
     After warmup, it uses the base scheduler (stepped per epoch, not per optimizer step).
     
     This is useful for stabilizing training in the early stages, especially when using
@@ -1210,6 +1212,7 @@ class WarmupScheduler:
         advance_base_during_warmup: bool = False,
         warmup_momentum: Optional[float] = None,
         warmup_bias_lr: Optional[float] = None,
+        warmup_start_factor: float = 0.0,
     ):
         """Initialize warmup scheduler.
         
@@ -1225,9 +1228,11 @@ class WarmupScheduler:
                 each group's momentum unchanged. Otherwise it ramps to the momentum
                 the optimizer was built with.
             warmup_bias_lr: Learning rate at progress 0 for param groups tagged
-                ``name == "bias"``. ``None`` ramps every group from 0. The bias
-                group then ramps to its own base LR. The end-of-warmup hand-off
-                is unchanged.
+                ``name == "bias"``. ``None`` ramps every group from
+                ``warmup_start_factor * base_lr``. The bias group then ramps to
+                its own base LR. The end-of-warmup hand-off is unchanged.
+            warmup_start_factor: Fraction of each group's base LR at progress 0.
+                ``0`` ramps from 0. MMRotate linear warmup uses ``1/3``.
         """
         _require_torch()
         if optim is None:
@@ -1239,6 +1244,12 @@ class WarmupScheduler:
         self.advance_base_during_warmup = bool(advance_base_during_warmup)
         self.warmup_momentum = None if warmup_momentum is None else float(warmup_momentum)
         self.warmup_bias_lr = None if warmup_bias_lr is None else float(warmup_bias_lr)
+        self.warmup_start_factor = float(warmup_start_factor)
+        if not 0.0 <= self.warmup_start_factor <= 1.0:
+            raise ValueError(
+                "training.lr_warmup_start_factor must be in [0, 1], "
+                f"got {self.warmup_start_factor}"
+            )
         self.base_lrs = [float(param_group['lr']) for param_group in optimizer.param_groups]
         self.target_momentums = [
             float(param_group["momentum"]) if "momentum" in param_group else None
@@ -1303,7 +1314,8 @@ class WarmupScheduler:
             if self.warmup_bias_lr is not None and param_group.get("name") == "bias":
                 param_group["lr"] = self.warmup_bias_lr + progress * (base_lr - self.warmup_bias_lr)
             else:
-                param_group["lr"] = base_lr * progress
+                start = self.warmup_start_factor
+                param_group["lr"] = base_lr * (start + progress * (1.0 - start))
     
     def _apply_warmup_momentum(self, progress: float) -> None:
         if self.warmup_momentum is None:

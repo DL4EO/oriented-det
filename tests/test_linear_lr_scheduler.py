@@ -114,6 +114,21 @@ def test_warmup_momentum_ramps_to_sgd_momentum():
     assert opt.param_groups[0]["momentum"] == pytest.approx(0.937)
 
 
+def test_warmup_start_factor_ramps_from_one_third():
+    model = torch.nn.Linear(2, 1)
+    opt = optim.SGD(model.parameters(), lr=0.0003)
+    base = optim.lr_scheduler.StepLR(opt, step_size=8, gamma=0.1)
+    sch = WarmupScheduler(opt, base, warmup_steps=3, warmup_start_factor=1.0 / 3)
+    assert opt.param_groups[0]["lr"] == pytest.approx(0.0001)
+    sch.step()
+    assert opt.param_groups[0]["lr"] == pytest.approx(0.0001 + (1.0 / 3) * (0.0003 - 0.0001))
+    sch.step()
+    sch.step()
+    assert opt.param_groups[0]["lr"] == pytest.approx(0.0003)
+    with pytest.raises(ValueError, match="lr_warmup_start_factor"):
+        WarmupScheduler(opt, base, warmup_steps=3, warmup_start_factor=1.5)
+
+
 def test_warmup_bias_lr_ramps_from_fixed_start():
     class Tiny(torch.nn.Module):
         def __init__(self):

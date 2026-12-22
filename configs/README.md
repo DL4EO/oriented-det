@@ -18,7 +18,7 @@ OrientedDet publishes **DOTA le90 pretrain** checkpoints on Hugging Face Hub. Se
 
 Do **not** call HRSC, FAIR1M, SSDD, or HRSID `make eval-val` leaky. That word is DOTA-only. Full table: [Data guide — Train / eval splits](../docs/user-guide/data.md#train--eval-splits).
 
-**mAP in README tables** for DOTA Hub rows is **official Task 1** (the real hidden test). **SS top of the zoo:** YOLO-OBB-S 12× **77.80%**, then RTMDet-S 3× **77.60%**. **MS/MS top:** RTMDet-S 3× **80.13%**, then YOLO-OBB-S 12× **79.90%**. Training-time periodic mAP may be higher (non-empty tiles only). Advertised Oriented R-CNN / Faster R-CNN / FCOS zoo is **1×**; 3× is the long-schedule Hub slug (tight boxes / AP75). See [oriented_rcnn/README.md — 1x vs 3x](oriented_rcnn/README.md#1x-vs-3x).
+**mAP in README tables** for DOTA Hub rows is **official Task 1** (the real hidden test). **SS top of the zoo:** PKINet-v2-S Oriented R-CNN 3× **78.52%**, then YOLO-OBB-S 12× **77.80%**, then RTMDet-S 3× **77.60%**. **MS/MS top:** RTMDet-S 3× **80.13%**, then YOLO-OBB-S 12× **79.90%**. Training-time periodic mAP may be higher (non-empty tiles only). Advertised Oriented R-CNN / Faster R-CNN / FCOS zoo is **1×**; 3× is the long-schedule Hub slug (tight boxes / AP75). See [oriented_rcnn/README.md — 1x vs 3x](oriented_rcnn/README.md#1x-vs-3x).
 
 | Model | Config | Hub slug | mAP50 |
 |-------|--------|----------|----------------|

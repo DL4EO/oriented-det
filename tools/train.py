@@ -2432,6 +2432,7 @@ def main():
     sched_type = (getattr(config.training, "lr_scheduler_type", None) or "").strip().lower()
     warmup_momentum = getattr(config.training, "warmup_momentum", None)
     warmup_bias_lr = getattr(config.training, "warmup_bias_lr", None)
+    warmup_start_factor = float(getattr(config.training, "lr_warmup_start_factor", 0.0) or 0.0)
     lr_milestones = getattr(config.training, "lr_scheduler_milestones", None)
     plateau_metric = getattr(config.training, "lr_scheduler_plateau_metric", "total_loss")
 
@@ -2482,6 +2483,7 @@ def main():
                 advance_base_during_warmup=True,
                 warmup_momentum=warmup_momentum,
                 warmup_bias_lr=warmup_bias_lr,
+                warmup_start_factor=warmup_start_factor,
             )
         else:
             lr_scheduler = base_lr_scheduler
@@ -2504,6 +2506,7 @@ def main():
                 config.training.lr_warmup_steps,
                 warmup_momentum=warmup_momentum,
                 warmup_bias_lr=warmup_bias_lr,
+                warmup_start_factor=warmup_start_factor,
             )
             if rank == 0:
                 print(f"\nLR scheduler: {sched_desc}")
@@ -2528,6 +2531,7 @@ def main():
                 config.training.lr_warmup_steps,
                 warmup_momentum=warmup_momentum,
                 warmup_bias_lr=warmup_bias_lr,
+                warmup_start_factor=warmup_start_factor,
             )
             if rank == 0:
                 print(f"\nLR scheduler: {sched_desc}")
@@ -2550,6 +2554,7 @@ def main():
                 config.training.lr_warmup_steps,
                 warmup_momentum=warmup_momentum,
                 warmup_bias_lr=warmup_bias_lr,
+                warmup_start_factor=warmup_start_factor,
             )
             if rank == 0:
                 print(f"\nLR scheduler: {sched_desc}")
@@ -2582,6 +2587,7 @@ def main():
                 config.training.lr_warmup_steps,
                 warmup_momentum=warmup_momentum,
                 warmup_bias_lr=warmup_bias_lr,
+                warmup_start_factor=warmup_start_factor,
             )
             if rank == 0:
                 print(f"\nLearning rate warmup enabled: {config.training.lr_warmup_steps} optimizer steps")
@@ -2589,7 +2595,17 @@ def main():
                     warmup_targets = ", ".join(f"{lr:.6f}" for lr in lr_scheduler.base_lrs)
                     print(f"  Warmup target LRs: [{warmup_targets}] over {config.training.lr_warmup_steps} steps")
                 else:
-                    print(f"  Warmup: 0 → {config.training.learning_rate} over {config.training.lr_warmup_steps} steps")
+                    if warmup_start_factor:
+                        start_lr = config.training.learning_rate * warmup_start_factor
+                        print(
+                            f"  Warmup: {start_lr:g} → {config.training.learning_rate} "
+                            f"over {config.training.lr_warmup_steps} steps"
+                        )
+                    else:
+                        print(
+                            f"  Warmup: 0 → {config.training.learning_rate} "
+                            f"over {config.training.lr_warmup_steps} steps"
+                        )
                 if isinstance(lr_milestones, list) and len(lr_milestones) > 0:
                     if milestone_gammas is not None:
                         print(

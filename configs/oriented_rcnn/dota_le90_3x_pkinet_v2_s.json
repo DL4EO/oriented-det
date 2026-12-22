@@ -7,9 +7,11 @@
     "num_epochs": 36,
     "lr_scheduler_milestones": [24, 33],
     "gradient_accumulation_steps": 2,
-    "lr_scaling_with_accumulation": "none"
+    "lr_scaling_with_accumulation": "none",
+    "lr_warmup_start_factor": 0.3333333333333333
   },
   "preprocessing": {
+    "flip_prob": 0.25,
     "enable_random_rotate": true,
     "random_rotate_prob": 0.5,
     "random_rotate_angle_range": 180,

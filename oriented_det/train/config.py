@@ -793,6 +793,9 @@ class TrainingConfig:
     # linear: final_lr = learning_rate * end_factor (Ultralytics lrf; default 0.01 → 1e-4 at lr 0.01).
     lr_scheduler_linear_end_factor: float = 0.01
     lr_warmup_steps: int = 500
+    # Fraction of each group's base LR at warmup step 0. 0 ramps from 0.
+    # MMRotate linear warmup uses 1/3.
+    lr_warmup_start_factor: float = 0.0
     # None leaves SGD momentum unchanged. 0.8 ramps up to ``momentum`` over lr_warmup_steps.
     warmup_momentum: Optional[float] = None
     # Bias-group LR at warmup progress 0. None ramps every group from 0.

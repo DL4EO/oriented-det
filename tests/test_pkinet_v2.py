@@ -201,17 +201,31 @@ def test_three_x_recipe_adds_schedule_and_rotate():
     assert recipe.training.gradient_accumulation_steps == 2
     assert recipe.training.lr_scaling_with_accumulation == "none"
     assert recipe.training.lr_warmup_steps == 500
+    assert recipe.training.lr_warmup_start_factor == pytest.approx(1.0 / 3)
+    assert recipe.model.roi_box_reg_aux_weight == pytest.approx(0.1)
+    assert recipe.model.roi_box_reg_aux_loss_type == "probiou"
+    assert recipe.model.roi_box_reg_main_loss_type == "smooth_l1"
     assert recipe.evaluation.val_map_every_n_epochs == 4
     assert recipe.preprocessing.enable_random_rotate is True
     assert recipe.preprocessing.random_rotate_prob == pytest.approx(0.5)
     assert recipe.preprocessing.random_rotate_angle_range == pytest.approx(180)
     assert recipe.preprocessing.random_rotate_rect_labels == ["storage-tank", "roundabout"]
+    assert recipe.preprocessing.flip_prob == pytest.approx(0.25)
+    assert recipe.preprocessing.enable_flip_horizontal is True
+    assert recipe.preprocessing.enable_flip_vertical is True
+    assert recipe.preprocessing.enable_flip_diagonal is True
+    assert recipe.preprocessing.normalize_mean == pytest.approx(one.preprocessing.normalize_mean)
+    assert recipe.preprocessing.normalize_std == pytest.approx(one.preprocessing.normalize_std)
 
     one_dict = one.to_dict()
     recipe_dict = recipe.to_dict()
     recipe_dict["training"]["num_epochs"] = one_dict["training"]["num_epochs"]
     recipe_dict["training"]["lr_scheduler_milestones"] = one_dict["training"]["lr_scheduler_milestones"]
-    for key in ("gradient_accumulation_steps", "lr_scaling_with_accumulation"):
+    for key in (
+        "gradient_accumulation_steps",
+        "lr_scaling_with_accumulation",
+        "lr_warmup_start_factor",
+    ):
         recipe_dict["training"][key] = one_dict["training"][key]
     recipe_dict["data_loader"]["batch_size"] = one_dict["data_loader"]["batch_size"]
     recipe_dict["preprocessing"] = one_dict["preprocessing"]
