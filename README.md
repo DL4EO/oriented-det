@@ -35,6 +35,8 @@ uv pip install "torch>=2.4.0" "torchvision>=0.19.0" --index-url https://download
 uv pip install -r requirements.txt && uv pip install -e .
 ```
 
+To activate that `.venv` automatically, add a gitignored `.envrc` and run `direnv allow`. Steps: [Installation](docs/getting-started/installation.md#direnv).
+
 CUDA extras, macOS / CPU, optional dependencies (`[dev]`, `[export]`, `[viewer]`, …), and path placeholders: [Installation](docs/getting-started/installation.md).
 
 ## Quick start

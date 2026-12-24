@@ -128,7 +128,7 @@ Our implementation is compatible with MMRotate's Oriented R-CNN implementation:
 | [`dota_le90_1x_pkinet_v2_s.json`](./dota_le90_1x_pkinet_v2_s.json) | **PKINet-v2-S, 1×** — inherits 1×; AdamW 0.0001. Official Task 1 **76.71%** (AP75 51.88, COCO mAP 47.70). ResNet-50 1× is **76.73%** (AP75 50.24). The published **80.46%** is the authors' 36-epoch recipe. See [PKINet-v2-S](#pkinet-v2-s-1x). |
 | [`dota_le90_3x_pkinet_v2_s.json`](./dota_le90_3x_pkinet_v2_s.json) | **PKINet-v2-S, 3×** — the authors' 36-epoch schedule (milestones [24, 33], AdamW 0.0001, flips at 0.25, rotate p=0.5 ±180°) with this repo's Smooth L1 + ProbIoU aux and DOTA tile stats. Batch 4 with 2 accumulated steps stands in for 4×2. Final epoch official Task 1 **78.52%** (AP75 55.96, COCO mAP 50.41). Hub: `oriented_rcnn_pkinet_v2_s_dota_le90_3x`. The authors' published number is **80.46%**. See [PKINet-v2-S 3×](#pkinet-v2-s-3x). |
 | [`dota_le90_1x_swin_t.json`](./dota_le90_1x_swin_t.json) | **Swin-T, 1×** — inherits 1×; AdamW 0.0001, norm decay 0. Official Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25). Hub: `oriented_rcnn_swin_t_dota_le90_1x`. See [Swin-T](#swin-t). |
-| [`dota_le90_3x_swin_t.json`](./dota_le90_3x_swin_t.json) | **Swin-T, 3×** — inherits the 1× Swin recipe; 36 epochs, milestones [24, 33]. Not trained. See [Swin-T](#swin-t). |
+| [`dota_le90_3x_swin_t.json`](./dota_le90_3x_swin_t.json) | **Swin-T, 3×** — inherits the 1× Swin recipe; 36 epochs, milestones [24, 33]. Official Task 1 **75.70%** (AP75 52.43, COCO mAP 47.58). Below Swin-T 1× **77.53%**. Not on the Hub. See [Swin-T](#swin-t). |
 | [`dota_le90_1x_swin_s.json`](./dota_le90_1x_swin_s.json) | **Swin-S, 1×** — inherits the Swin-T 1× recipe and swaps the backbone. Official Task 1 **76.53%** (AP75 51.45, COCO mAP 47.74). Hub: `oriented_rcnn_swin_s_dota_le90_1x`. See [Swin-S](#swin-s). |
 | [`dota_le90_3x_swin_s.json`](./dota_le90_3x_swin_s.json) | **Swin-S, 3×** — inherits the Swin-T 3× recipe and swaps the backbone. Not trained. See [Swin-S](#swin-s). |
 | [`hrsc2016_le90_1x.json`](./hrsc2016_le90_1x.json) | **1× HRSC2016** — native XML loader, single-class ship, `keep_ratio` + pad-32, H+V+diagonal flips (random rotate **off**), Smooth L1 + ProbIoU aux (`roi_box_reg_aux_weight` 0.1); model/eval-val/production NMS **0.1**, `max_detections_per_image` **2000**. Deploy `production.score_threshold` **0.85** (eval-val F1 0.90 − 0.05). |
@@ -211,7 +211,7 @@ Still different from the published run:
 
 ### Swin-T
 
-[`dota_le90_1x_swin_t.json`](./dota_le90_1x_swin_t.json) inherits the DOTA 1× recipe and swaps in Swin-T. Run `runs/oriented_rcnn/20261207-071854` reaches **77.53%** official Task 1 (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Hub slug: `oriented_rcnn_swin_t_dota_le90_1x`. Leaky `make eval-val` is **81.66%** at score ≥ 0.05 (all 7,669 val tiles). In-train periodic mAP was **81.59%** at score ≥ 0.3 on non-empty tiles only. [`dota_le90_3x_swin_t.json`](./dota_le90_3x_swin_t.json) inherits the 1× Swin recipe and sets 36 epochs with milestones [24, 33]. It has not been trained.
+[`dota_le90_1x_swin_t.json`](./dota_le90_1x_swin_t.json) inherits the DOTA 1× recipe and swaps in Swin-T. Run `runs/oriented_rcnn/20261207-071854` reaches **77.53%** official Task 1 (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Hub slug: `oriented_rcnn_swin_t_dota_le90_1x`. Leaky `make eval-val` is **81.66%** at score ≥ 0.05 (all 7,669 val tiles). In-train periodic mAP was **81.59%** at score ≥ 0.3 on non-empty tiles only. [`dota_le90_3x_swin_t.json`](./dota_le90_3x_swin_t.json) inherits the 1× Swin recipe and sets 36 epochs with milestones [24, 33]. Run `runs/oriented_rcnn/20261219-014113` finished in 5d 5h. Epoch 36 (`best_mAP_0.85.pth`) is the best in-train checkpoint: leaky val mAP at score ≥ 0.3 rose through epoch 36 (**85.16%**). Official Task 1 is **75.70%** (AP75 **52.43**, COCO mAP **47.58**), 1.83 points below Swin-T 1× **77.53%**. AP75 is 1.76 points above 1×. Leaky `make eval-val` is **85.94%** at score ≥ 0.05. The advertised Swin-T checkpoint stays 1×. These 3× weights are not on the Hub. Report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_3x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_3x/model_analysis.md).
 
 MMRotate ships `oriented_rcnn_swin_tiny_fpn_1x_dota_le90.py` with no published result. Its README and metafile list ResNet-50 only (**75.69**). This recipe cites no external number. Optimizer, learning rate, batch 2, drop-path (peak 0.2), grad clip 35, and the 256-d FPN with a max-pool level match that config.
 
@@ -337,6 +337,8 @@ The method achieves state-of-the-art accuracy while maintaining competitive effi
 
 `dota_le90_1x_swin_t.json` (run `runs/oriented_rcnn/20261207-071854`, `best_mAP_0.82.pth`) reaches **77.53%** official Task 1 (AP75 50.67, COCO mAP 47.25). Leaky `make eval-val` is **81.66%** at score ≥ 0.05. Hub slug: `oriented_rcnn_swin_t_dota_le90_1x`; eval report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
 
+`dota_le90_3x_swin_t.json` (run `runs/oriented_rcnn/20261219-014113`, `best_mAP_0.85.pth`) reaches **75.70%** official Task 1 (AP75 52.43, COCO mAP 47.58). Leaky `make eval-val` is **85.94%**. Not on the Hub. Eval report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_3x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_3x/model_analysis.md).
+
 `dota_le90_1x_swin_s.json` (run `runs/oriented_rcnn/20261216-035502`, `best_mAP_0.82.pth`) reaches **76.53%** official Task 1 (AP75 51.45, COCO mAP 47.74). Leaky `make eval-val` is **82.11%** at score ≥ 0.05. Hub slug: `oriented_rcnn_swin_s_dota_le90_1x`; eval report: [`docs/eval-reports/oriented_rcnn_swin_s_dota_le90_1x/model_analysis.md`](../../docs/eval-reports/oriented_rcnn_swin_s_dota_le90_1x/model_analysis.md).
 
 `dota_le90_1x_pkinet_v2_s.json` (run `runs/oriented_rcnn/20261205-050225`, `best_mAP_0.80.pth`) reaches **76.71%** official Task 1 (AP75 51.88, COCO mAP 47.70). In-train leaky val was **79.61%**. Hub slug: `oriented_rcnn_pkinet_v2_s_dota_le90_1x`. There is no score-0.05 `make eval-val`.
@@ -350,6 +352,7 @@ The method achieves state-of-the-art accuracy while maintaining competitive effi
 | Config | Final config | Final log | Schedule | Training run | Checkpoint | mAP50 | Hub slug |
 |--------|--------------|-----------|----------|--------------|------------|-------|----------|
 | [`dota_le90_1x_swin_t.json`](./dota_le90_1x_swin_t.json) | [`oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.json`](../../pretrained/oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.json) | [`oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.log`](../../pretrained/oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.log) | 1× (12 ep) | `runs/oriented_rcnn/20261207-071854` | `best_mAP_0.82.pth` | **77.53%** Task 1 (eval-val 81.66%) | `oriented_rcnn_swin_t_dota_le90_1x` |
+| [`dota_le90_3x_swin_t.json`](./dota_le90_3x_swin_t.json) | — | — | 3× (36 ep) | `runs/oriented_rcnn/20261219-014113` | `best_mAP_0.85.pth` | **75.70%** Task 1 (eval-val 85.94%) | — |
 | [`dota_le90_1x_swin_s.json`](./dota_le90_1x_swin_s.json) | [`oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.json`](../../pretrained/oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.json) | [`oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.log`](../../pretrained/oriented_rcnn_swin_s_fpn_dota_le90_1x-4570c622.log) | 1× (12 ep) | `runs/oriented_rcnn/20261216-035502` | `best_mAP_0.82.pth` | **76.53%** Task 1 (eval-val 82.11%) | `oriented_rcnn_swin_s_dota_le90_1x` |
 | [`dota_le90_1x.json`](./dota_le90_1x.json) | [`oriented_rcnn_r50_fpn_dota_le90_1x-725c244f.json`](../../pretrained/oriented_rcnn_r50_fpn_dota_le90_1x-725c244f.json) | [`oriented_rcnn_r50_fpn_dota_le90_1x-725c244f.log`](../../pretrained/oriented_rcnn_r50_fpn_dota_le90_1x-725c244f.log) | 1× (12 ep) | `runs/oriented_rcnn/20260908-144807` | `best_mAP_0.80.pth` | **76.73%** Task 1 (eval-val 77.66%) | `oriented_rcnn_dota_le90_1x` |
 | [`dota_le90_3x.json`](./dota_le90_3x.json) | [`oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.json`](../../pretrained/oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.json) | [`oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.log`](../../pretrained/oriented_rcnn_r50_fpn_dota_le90_3x-3730d3a9.log) | 3× (36 ep) | `runs/oriented_rcnn/20260911-102320` | `best_mAP_0.80.pth` | **74.88%** Task 1 (eval-val 82.92%) | `oriented_rcnn_dota_le90_3x` |
@@ -358,12 +361,14 @@ The method achieves state-of-the-art accuracy while maintaining competitive effi
 
 ### 1x vs 3x
 
-Use **1×** (`hf://oriented_rcnn_dota_le90_1x`) as the advertised DOTA checkpoint and the finetune init. The extra 24 epochs overfit the train+val *tiles*; they do not buy official Task 1 AP50. Swin-T 1× is `hf://oriented_rcnn_swin_t_dota_le90_1x` (Task 1 **77.53%**).
+Use **1×** (`hf://oriented_rcnn_dota_le90_1x`) as the advertised DOTA checkpoint and the finetune init. The extra 24 epochs overfit the train+val *tiles*; they do not buy official Task 1 AP50. Swin-T 1× is `hf://oriented_rcnn_swin_t_dota_le90_1x` (Task 1 **77.53%**). Swin-T 3× Task 1 is **75.70%**.
 
 | Checkpoint | Leaky eval-val | Official AP50 | Official AP75 | eval-val − Task 1 |
 |------------|----------------|---------------|---------------|-------------------|
-| 1× | 77.66 | **76.73** | 50.24 | **0.93** |
-| 3× | 82.92 | 74.88 | **51.23** | **8.04** |
+| ResNet-50 1× | 77.66 | **76.73** | 50.24 | **0.93** |
+| ResNet-50 3× | 82.92 | 74.88 | **51.23** | **8.04** |
+| Swin-T 1× | 81.66 | **77.53** | 50.67 | **4.13** |
+| Swin-T 3× | 85.94 | 75.70 | **52.43** | **10.24** |
 
 Train-time mAP on 3× still climbs after the 1× schedule. Official AP50 does not — 3× is **1.85 points below** 1× on the hidden test (and below the paper R50-FPN 75.87). AP75 **did** generalize (+0.99): localization got slightly better; ranking at IoU 0.5 did not. Rare classes pay the most (helicopter Task 1 57.52 vs 1× 64.58; eval-val 90.72).
 

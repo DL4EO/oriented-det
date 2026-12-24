@@ -26,6 +26,32 @@ uv pip install -r requirements.txt
 uv pip install -e .
 ```
 
+### direnv
+
+[direnv](https://direnv.net/) loads that virtualenv when you enter the clone and unloads it when you leave. Install direnv, then add this to `~/.bashrc` (the `uv` installer already puts `~/.local/bin` on `PATH` via `~/.local/bin/env`):
+
+```bash
+eval "$(direnv hook bash)"
+```
+
+`.envrc` is gitignored. From the repository root:
+
+```bash
+cat > .envrc << 'EOF'
+PATH_add "${HOME}/.local/bin"
+export UV_TORCH_BACKEND="${UV_TORCH_BACKEND:-cu121}"
+export VIRTUAL_ENV="${PWD}/.venv"
+if [[ ! -x "${VIRTUAL_ENV}/bin/python" ]]; then
+  log_status "creating uv virtualenv at ${VIRTUAL_ENV}"
+  uv venv --python 3.12 "${VIRTUAL_ENV}"
+fi
+PATH_add "${VIRTUAL_ENV}/bin"
+EOF
+direnv allow
+```
+
+`UV_TORCH_BACKEND=cu121` keeps later `uv pip install` commands on the CUDA 12.1 wheels. Open a new shell, `cd` into the repo, and `which python` should point at `.venv/bin/python`.
+
 ## PyTorch and TorchVision (other setups)
 
 Follow the [official PyTorch installation guide](https://pytorch.org/get-started/locally/) for your OS and CUDA/CPU setup.

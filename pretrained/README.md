@@ -92,7 +92,7 @@ Environment overrides: see [oriented_det/pretrained/README.md](../oriented_det/p
 |------|--------|-------|--------|--------------|-----------|
 | `oriented_rcnn_swin_t_dota_le90_1x` | 1× (12 ep) | **77.53%** official Task 1 | [`dota_le90_1x_swin_t.json`](../configs/oriented_rcnn/dota_le90_1x_swin_t.json) | [`oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.json`](./oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.json) | [`oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.log`](./oriented_rcnn_swin_t_fpn_dota_le90_1x-eff7995f.log) |
 
-AP75 **50.67**, COCO mAP **47.25**. Ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky `make eval-val` is **81.66%** at score ≥ 0.05 on all 7,669 val tiles. Deploy `production.score_threshold` is **0.55** (this sweep’s best F1 threshold 0.60 − 0.05). The 3× recipe is in the tree and has not been trained. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
+AP75 **50.67**, COCO mAP **47.25**. Ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky `make eval-val` is **81.66%** at score ≥ 0.05 on all 7,669 val tiles. Deploy `production.score_threshold` is **0.55** (this sweep’s best F1 threshold 0.60 − 0.05). The 3× recipe was trained: run `runs/oriented_rcnn/20261219-014113`, epoch 36, official Task 1 **75.70%** (AP75 52.43, COCO mAP 47.58), leaky eval-val **85.94%**. That is below 1× **77.53%**. The 3× weights are not on the Hub. Report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md). 3× report: [`model_analysis.md`](../docs/eval-reports/oriented_rcnn_swin_t_dota_le90_3x/model_analysis.md).
 
 ### Oriented R-CNN Swin-S FPN
 

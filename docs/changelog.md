@@ -15,6 +15,7 @@ All notable changes to OrientedDet will be documented in this file.
 
 ### Added
 
+- **Swin-T Oriented R-CNN 3×** trained. Run `runs/oriented_rcnn/20261219-014113`, epoch 36. Official Task 1 **75.70%** (AP75 52.43, COCO mAP 47.58). Leaky eval-val **85.94%** at score ≥ 0.05. Below Swin-T 1× Hub **77.53%**. Not published. Recipe: [`dota_le90_3x_swin_t.json`](../configs/oriented_rcnn/dota_le90_3x_swin_t.json). Report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_3x/`](eval-reports/oriented_rcnn_swin_t_dota_le90_3x/model_analysis.md).
 - **PKINet-v2-S 3× Hub** — `oriented_rcnn_pkinet_v2_s_dota_le90_3x`. Final epoch-36 official Task 1 **78.52%** (AP75 55.96, COCO mAP 50.41). Ahead of PKINet-v2-S 1× **76.71%**. The authors' published number is **80.46%**. No score-0.05 eval-val on the published weights. Recipe: [`dota_le90_3x_pkinet_v2_s.json`](../configs/oriented_rcnn/dota_le90_3x_pkinet_v2_s.json). Report: [`docs/eval-reports/oriented_rcnn_pkinet_v2_s_dota_le90_3x/`](eval-reports/oriented_rcnn_pkinet_v2_s_dota_le90_3x/model_analysis.md).
 - **Swin-S + FPN** on the same Oriented R-CNN path as Swin-T. `backbone: swin_s` loads torchvision `Swin_S_Weights.IMAGENET1K_V1`. Channels stay 96 / 192 / 384 / 768. Stage 3 is 18 blocks and the drop-path peak is 0.3. Recipes: [`dota_le90_1x_swin_s.json`](../configs/oriented_rcnn/dota_le90_1x_swin_s.json) (Hub `oriented_rcnn_swin_s_dota_le90_1x`, official Task 1 **76.53%**, AP75 51.45, COCO mAP 47.74; leaky eval-val **82.11%**) and [`dota_le90_3x_swin_s.json`](../configs/oriented_rcnn/dota_le90_3x_swin_s.json) (not trained). Below Swin-T 1× **77.53%**. A full detector checkpoint skips the ImageNet download. Report: [`docs/eval-reports/oriented_rcnn_swin_s_dota_le90_1x/`](eval-reports/oriented_rcnn_swin_s_dota_le90_1x/model_analysis.md).
 - **Training window crop** — `preprocessing.window_size` is now also the training source crop for `fixed` and `crop`. A random crop of that size is bilinear-resized onto `target_size` (validation uses the center crop). `window_size` `[512, 512]` with `target_size` `[1024, 1024]` trains at 2× without a 2048 canvas. Inference already slid the same window. `pad` and `keep_ratio` still ignore it.
@@ -22,7 +23,7 @@ All notable changes to OrientedDet will be documented in this file.
 
 ## [0.5.0] - 2026-12-09
 
-Swin-T Oriented R-CNN. Hub [`oriented_rcnn_swin_t_dota_le90_1x`](https://huggingface.co/dl4eo/oriented-det-pretrained) official DOTA v1.0 Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky eval-val is **81.66%** at score ≥ 0.05. Deploy `production.score_threshold` is **0.55**. Single-scale 1024 tiles. The 3× recipe is included and has not been trained. On the single-scale zoo, YOLO-OBB **77.80%** and RTMDet-S **77.60%** stay ahead. Swin-T is the leading FPN line.
+Swin-T Oriented R-CNN. Hub [`oriented_rcnn_swin_t_dota_le90_1x`](https://huggingface.co/dl4eo/oriented-det-pretrained) official DOTA v1.0 Task 1 **77.53%** (AP75 50.67, COCO mAP 47.25), ahead of ResNet-50 1× **76.73%** (AP75 50.24, COCO mAP 46.59). Leaky eval-val is **81.66%** at score ≥ 0.05. Deploy `production.score_threshold` is **0.55**. Single-scale 1024 tiles. The 3× recipe was later trained: official Task 1 **75.70%**, below this 1× Hub. On the single-scale zoo, YOLO-OBB **77.80%** and RTMDet-S **77.60%** stay ahead. Swin-T is the leading FPN line.
 
 ```bash
 odet pretrained download oriented_rcnn_swin_t_dota_le90_1x
@@ -31,7 +32,7 @@ odet pretrained download oriented_rcnn_swin_t_dota_le90_1x
 ### Added
 
 - **PKINet-v2-S 1× Hub** — `oriented_rcnn_pkinet_v2_s_dota_le90_1x`. Official Task 1 **76.71%** (AP75 51.88, COCO mAP 47.70), the v0.4.5 run. No score-0.05 eval-val. PKINet-S has no trained checkpoint and no Hub file.
-- **Swin-T + FPN** on Oriented R-CNN. ImageNet weights are torchvision `Swin_T_Weights.IMAGENET1K_V1`. Each stage output has its own LayerNorm. `relative_position_bias_table` joins the zero-decay group. Recipes: [`dota_le90_1x_swin_t.json`](../configs/oriented_rcnn/dota_le90_1x_swin_t.json) (the **77.53%** run) and [`dota_le90_3x_swin_t.json`](../configs/oriented_rcnn/dota_le90_3x_swin_t.json) (36 epochs, not trained). A full detector checkpoint skips the ImageNet download. One ONNX pre-NMS parity check covers this backbone. Report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/`](eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
+- **Swin-T + FPN** on Oriented R-CNN. ImageNet weights are torchvision `Swin_T_Weights.IMAGENET1K_V1`. Each stage output has its own LayerNorm. `relative_position_bias_table` joins the zero-decay group. Recipes: [`dota_le90_1x_swin_t.json`](../configs/oriented_rcnn/dota_le90_1x_swin_t.json) (the **77.53%** run) and [`dota_le90_3x_swin_t.json`](../configs/oriented_rcnn/dota_le90_3x_swin_t.json) (36 epochs; later trained, Task 1 **75.70%**, not published). A full detector checkpoint skips the ImageNet download. One ONNX pre-NMS parity check covers this backbone. Report: [`docs/eval-reports/oriented_rcnn_swin_t_dota_le90_1x/`](eval-reports/oriented_rcnn_swin_t_dota_le90_1x/model_analysis.md).
 
 ### Changed
 
